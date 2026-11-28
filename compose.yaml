@@ -7,7 +7,7 @@ services:
 
   ms-usuarios:
     build: ./ms-usuarios
-    image: bequianbuster/ms-usuarios:s5
+    image: bequianbuster/ms-usuarios:s6
     container_name: bb-ms-usuarios
     ports:
       - "127.0.0.1:8081:8081"
@@ -23,7 +23,7 @@ services:
 
   ms-videojuegos:
     build: ./ms-videojuegos
-    image: bequianbuster/ms-videojuegos:s5
+    image: bequianbuster/ms-videojuegos:s6
     container_name: bb-ms-videojuegos
     ports:
       - "127.0.0.1:8080:8080"
@@ -32,6 +32,26 @@ services:
       DB_USER: ${DB_USER:?Falta la variable DB_USER}
       DB_PASSWORD: ${DB_PASSWORD:?Falta la variable DB_PASSWORD}
       # Dentro de la red Docker, ms-usuarios se encuentra por su nombre
+      BB_USERS_URL: http://ms-usuarios:8081
+      BB_CORS_ORIGIN: http://localhost:4200
+    volumes:
+      - ${WALLET_DIR:?Falta WALLET_DIR en el archivo .env}:/opt/wallet:ro
+    depends_on:
+      - ms-usuarios
+    networks:
+      - bb-red
+
+
+  ms-gestion:
+    build: ./ms-gestion
+    image: bequianbuster/ms-gestion:s6
+    container_name: bb-ms-gestion
+    ports:
+      - "127.0.0.1:8082:8082"
+    environment:
+      TNS_ADMIN: /opt/wallet
+      DB_USER: ${DB_USER:?Falta la variable DB_USER}
+      DB_PASSWORD: ${DB_PASSWORD:?Falta la variable DB_PASSWORD}
       BB_USERS_URL: http://ms-usuarios:8081
       BB_CORS_ORIGIN: http://localhost:4200
     volumes:
@@ -50,6 +70,7 @@ services:
     depends_on:
       - ms-usuarios
       - ms-videojuegos
+      - ms-gestion
     networks:
       - bb-red
 
