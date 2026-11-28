@@ -63,7 +63,7 @@ services:
 
   frontend:
     build: ./frontend-bequianbuster
-    image: bequianbuster/frontend:s5
+    image: bequianbuster/frontend:s6
     container_name: bb-frontend
     ports:
       - "127.0.0.1:4200:80"
