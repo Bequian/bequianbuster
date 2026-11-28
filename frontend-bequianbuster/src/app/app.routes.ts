@@ -23,8 +23,8 @@ export const routes: Routes = [
   { path: 'registro', component: Registro },
   { path: 'recuperar', component: Recuperar },
   { path: 'perfil', component: Perfil, canActivate: [authGuard] },
-  { path: 'carrito', component: Carrito },
-  { path: 'checkout', component: Checkout, canActivate: [authGuard] },
+  { path: 'carrito', component: Carrito, canActivate: [rolGuard('CLIENTE')] },
+  { path: 'checkout', component: Checkout, canActivate: [rolGuard('CLIENTE')] },
   { path: 'admin/usuarios', component: Usuarios, canActivate: [rolGuard('ADMIN')] },
   { path: '**', redirectTo: 'catalogo' }
 ];
