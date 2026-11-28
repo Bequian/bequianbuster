@@ -46,8 +46,10 @@ export class Formulario implements OnInit {
       f.control.markAllAsTouched();
       return;
     }
-    this.facade.guardar(this.id, this.form, videojuego =>
-      this.router.navigate(['/videojuego', videojuego.id])
+    this.facade.guardar(this.id, this.form, () =>
+      this.router.navigate(['/admin/productos'])
     );
   }
+
+  
 }

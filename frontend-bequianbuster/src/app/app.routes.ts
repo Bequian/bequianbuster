@@ -12,6 +12,7 @@ import { Carrito } from './pages/carrito/carrito';
 import { Checkout } from './pages/checkout/checkout';
 import { rolGuard } from './guards/rol-guard';
 import { Usuarios } from './pages/usuarios/usuarios';
+import { Productos } from './pages/productos/productos';
 
 export const routes: Routes = [
   { path: '', redirectTo: 'catalogo', pathMatch: 'full' },
@@ -26,5 +27,6 @@ export const routes: Routes = [
   { path: 'carrito', component: Carrito, canActivate: [rolGuard('CLIENTE')] },
   { path: 'checkout', component: Checkout, canActivate: [rolGuard('CLIENTE')] },
   { path: 'admin/usuarios', component: Usuarios, canActivate: [rolGuard('ADMIN')] },
+  { path: 'admin/productos', component: Productos, canActivate: [adminGuard] },
   { path: '**', redirectTo: 'catalogo' }
 ];

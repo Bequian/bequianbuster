@@ -1,0 +1,129 @@
+<section class="container">
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
+    <div>
+      <h1 class="mb-1"><i class="bi bi-box-seam me-2"></i>Gestión de productos</h1>
+      <p class="text-suave mb-0">Administra el catálogo, los precios y el stock de BequianBuster</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-light" (click)="cargar()">
+        <i class="bi bi-arrow-clockwise me-1"></i>Actualizar
+      </button>
+      <a routerLink="/admin/nuevo" class="btn btn-bb-primary">
+        <i class="bi bi-plus-lg me-1"></i>Nuevo videojuego
+      </a>
+    </div>
+  </div>
+
+  <!-- Indicadores: 1 por fila en móvil, 3 en una fila desde sm -->
+  <div class="row g-3 mb-4">
+    <div class="col-12 col-sm-4">
+      <div class="bb-panel p-3 bb-indicador">
+        <i class="bi bi-controller"></i>
+        <div><small>Productos</small><strong>{{ facade.videojuegos().length }}</strong></div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-4">
+      <div class="bb-panel p-3 bb-indicador">
+        <i class="bi bi-boxes"></i>
+        <div><small>Unidades en stock</small><strong>{{ totalUnidades() }}</strong></div>
+      </div>
+    </div>
+    <div class="col-12 col-sm-4">
+      <div class="bb-panel p-3 bb-indicador">
+        <i class="bi bi-exclamation-diamond"></i>
+        <div><small>Stock bajo (≤ {{ stockBajo }})</small><strong>{{ conPocoStock() }}</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Orden: lo resuelve ms-gestion con el patrón Strategy -->
+  <div class="bb-panel p-3 mb-4">
+    <div class="row g-2 align-items-center">
+      <label class="col-12 col-md-auto col-form-label" for="orden">Ordenar por</label>
+      <div class="col-12 col-md-4">
+        <select id="orden" class="form-select" [(ngModel)]="orden" (ngModelChange)="cargar()">
+          <option value="titulo">Título (A–Z)</option>
+          <option value="precio">Precio (menor a mayor)</option>
+          <option value="fecha">Lanzamiento (más reciente)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  @if (facade.error()) {
+    <div class="alert alert-danger py-2"><i class="bi bi-exclamation-triangle me-1"></i>{{ facade.error() }}</div>
+  }
+
+  @if (facade.cargando()) {
+    <div class="text-center py-5"><div class="spinner-border text-info"></div></div>
+  } @else if (facade.videojuegos().length === 0) {
+    <div class="text-center text-suave py-5">No hay productos registrados.</div>
+  } @else {
+
+    <!-- Tabla: tablet y escritorio -->
+    <div class="bb-panel d-none d-md-block">
+      <div class="table-responsive">
+        <table class="table table-dark table-hover align-middle mb-0 bb-tabla">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Título</th>
+              <th>Plataforma</th>
+              <th class="text-end">Precio</th>
+              <th class="text-center">Stock</th>
+              <th class="text-end">Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (v of facade.videojuegos(); track v.id) {
+              <tr>
+                <td class="text-suave">#{{ v.id }}</td>
+                <td>{{ v.titulo }}</td>
+                <td>{{ v.plataforma }}</td>
+                <td class="text-end">{{ v.precio | currency:'CLP':'symbol-narrow':'1.0-0' }}</td>
+                <td class="text-center">
+                  <span class="badge"
+                        [class.text-bg-danger]="v.stock === 0"
+                        [class.text-bg-warning]="v.stock > 0 && v.stock <= stockBajo"
+                        [class.text-bg-success]="v.stock > stockBajo">{{ v.stock }}</span>
+                </td>
+                <td class="text-end text-nowrap">
+                  <a class="btn btn-sm btn-outline-info me-1" [routerLink]="['/admin/editar', v.id]"
+                     [attr.aria-label]="'Editar ' + v.titulo"><i class="bi bi-pencil"></i></a>
+                  <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminar(v)"
+                          [attr.aria-label]="'Eliminar ' + v.titulo"><i class="bi bi-trash"></i></button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Tarjetas: móvil -->
+    <div class="d-md-none d-flex flex-column gap-3">
+      @for (v of facade.videojuegos(); track v.id) {
+        <div class="bb-panel p-3">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <div>
+              <strong>{{ v.titulo }}</strong>
+              <div class="small text-suave">{{ v.plataforma }} · {{ v.precio | currency:'CLP':'symbol-narrow':'1.0-0' }}</div>
+            </div>
+            <span class="badge"
+                  [class.text-bg-danger]="v.stock === 0"
+                  [class.text-bg-warning]="v.stock > 0 && v.stock <= stockBajo"
+                  [class.text-bg-success]="v.stock > stockBajo">Stock {{ v.stock }}</span>
+          </div>
+          <div class="d-flex gap-2">
+            <a class="btn btn-sm btn-outline-info flex-fill" [routerLink]="['/admin/editar', v.id]">
+              <i class="bi bi-pencil me-1"></i>Editar
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-danger flex-fill" (click)="eliminar(v)">
+              <i class="bi bi-trash me-1"></i>Eliminar
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</section>
