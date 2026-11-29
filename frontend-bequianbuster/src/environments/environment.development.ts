@@ -5,5 +5,6 @@
  */
 export const environment = {
   apiVideojuegos: 'http://localhost:8080/videojuego',
-  apiUsuarios: 'http://localhost:8081'
+  apiUsuarios: 'http://localhost:8081',
+  apiGestion: 'http://localhost:8082/videojuego'
 };

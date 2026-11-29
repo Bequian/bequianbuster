@@ -349,169 +349,12 @@
       ]
     },
     {
-      "name": "CRUD Videojuegos",
+      "name": "CRUD Videojuegos (Deprecated)",
       "item": [
-        {
-          "name": "Datos invalidos",
-          "request": {
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{adminUser}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{adminPass}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"titulo\": \"\",\r\n    \"desarrollador\": \"CD Projekt Red\",\r\n    \"fechaLanzamiento\": \"17-04-2012\",\r\n    \"plataforma\": \"PC\",\r\n    \"genero\": \"Action RPG\",\r\n    \"descripcion\": \"Geralt de Rivia es acusado falsamente del asesinato del rey de Temeria. Para limpiar su nombre, deberá emprender una persecución implacable para descubrir la identidad del verdadero asesino de reyes en medio de una red de conspiraciones políticas.\",\r\n    \"precio\": -1000,\r\n    \"stock\": 35,\r\n    \"imagen\": \"img/videojuegos/the_witcher_2_EE.jpg\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{videojuegos}}/videojuego",
-              "host": [
-                "{{videojuegos}}"
-              ],
-              "path": [
-                "videojuego"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Crear Videojuego Temporal",
-          "request": {
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{adminUser}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{adminPass}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"titulo\": \"The Witcher 2: Assassins of Kings Enhanced Edition\",\r\n    \"desarrollador\": \"CD Projekt Red\",\r\n    \"fechaLanzamiento\": \"17-04-2012\",\r\n    \"plataforma\": \"PC\",\r\n    \"genero\": \"Action RPG\",\r\n    \"descripcion\": \"Geralt de Rivia es acusado falsamente del asesinato del rey de Temeria. Para limpiar su nombre, deberá emprender una persecución implacable para descubrir la identidad del verdadero asesino de reyes en medio de una red de conspiraciones políticas.\",\r\n    \"precio\": 9990,\r\n    \"stock\": 35,\r\n    \"imagen\": \"img/videojuegos/the_witcher_2_EE.jpg\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{videojuegos}}/videojuego",
-              "host": [
-                "{{videojuegos}}"
-              ],
-              "path": [
-                "videojuego"
-              ]
-            }
-          },
-          "response": []
-        },
         {
           "name": "Consultar Videojuego creado",
           "request": {
             "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{videojuegos}}/videojuego/{{idVideojuego}}",
-              "host": [
-                "{{videojuegos}}"
-              ],
-              "path": [
-                "videojuego",
-                "{{idVideojuego}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Actualizar Videojuego",
-          "request": {
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{adminUser}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{adminPass}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "PUT",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n    \"titulo\": \"The Witcher 2: Assassins of Kings Enhanced Edition\",\r\n    \"desarrollador\": \"CD Projekt Red\",\r\n    \"fechaLanzamiento\": \"17-04-2012\",\r\n    \"plataforma\": \"PC\",\r\n    \"genero\": \"Action RPG\",\r\n    \"descripcion\": \"Geralt de Rivia es acusado falsamente del asesinato del rey de Temeria. Para limpiar su nombre, deberá emprender una persecución implacable para descubrir la identidad del verdadero asesino de reyes en medio de una red de conspiraciones políticas.\",\r\n    \"precio\": 7990,\r\n    \"stock\": 35\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{videojuegos}}/videojuego/{{idVideojuego}}",
-              "host": [
-                "{{videojuegos}}"
-              ],
-              "path": [
-                "videojuego",
-                "{{idVideojuego}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Eliminar Videojuego Creado",
-          "request": {
-            "auth": {
-              "type": "basic",
-              "basic": [
-                {
-                  "key": "username",
-                  "value": "{{adminUser}}",
-                  "type": "string"
-                },
-                {
-                  "key": "password",
-                  "value": "{{adminPass}}",
-                  "type": "string"
-                }
-              ]
-            },
-            "method": "DELETE",
             "header": [],
             "url": {
               "raw": "{{videojuegos}}/videojuego/{{idVideojuego}}",
@@ -544,7 +387,8 @@
           },
           "response": []
         }
-      ]
+      ],
+      "description": "ms-videojuego (solo lectura y compra), el CRUD de productos se realiza en el microservicios de gestion."
     },
     {
       "name": "CURD Usuarios / $admin",
@@ -775,231 +619,6 @@
       ]
     },
     {
-      "name": "ms-catalogo (Semana 4)",
-      "item": [
-        {
-          "name": "Catalogo Videojuegos",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{catalogo}}/videojuego",
-              "host": [
-                "{{catalogo}}"
-              ],
-              "path": [
-                "videojuego"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Ordenado Precio",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{catalogo}}/videojuego?orden=precio",
-              "host": [
-                "{{catalogo}}"
-              ],
-              "path": [
-                "videojuego"
-              ],
-              "query": [
-                {
-                  "key": "orden",
-                  "value": "precio"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Ordenado Fecha",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{catalogo}}/videojuego?orden=fecha",
-              "host": [
-                "{{catalogo}}"
-              ],
-              "path": [
-                "videojuego"
-              ],
-              "query": [
-                {
-                  "key": "orden",
-                  "value": "fecha"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Ordenado error valor permitido",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{catalogo}}/videojuego?orden=color",
-              "host": [
-                "{{catalogo}}"
-              ],
-              "path": [
-                "videojuego"
-              ],
-              "query": [
-                {
-                  "key": "orden",
-                  "value": "color"
-                }
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Buscar por ID",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{catalogo}}/videojuego/1",
-              "host": [
-                "{{catalogo}}"
-              ],
-              "path": [
-                "videojuego",
-                "1"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Buscar por ID inexistente",
-          "request": {
-            "method": "GET",
-            "header": [],
-            "url": {
-              "raw": "{{catalogo}}/videojuego/999",
-              "host": [
-                "{{catalogo}}"
-              ],
-              "path": [
-                "videojuego",
-                "999"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Crear Videojuego",
-          "request": {
-            "method": "POST",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 30,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{catalogo}}/videojuego",
-              "host": [
-                "{{catalogo}}"
-              ],
-              "path": [
-                "videojuego"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Editar Stock Videojuego creado",
-          "request": {
-            "method": "PUT",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 40,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{catalogo}}/videojuego/{{idVideojuego}}",
-              "host": [
-                "{{catalogo}}"
-              ],
-              "path": [
-                "videojuego",
-                "{{idVideojuego}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Editar plataforma inexistente",
-          "request": {
-            "method": "PUT",
-            "header": [],
-            "body": {
-              "mode": "raw",
-              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PS3\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 30,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
-              "options": {
-                "raw": {
-                  "language": "json"
-                }
-              }
-            },
-            "url": {
-              "raw": "{{catalogo}}/videojuego/{{idVideojuego}}",
-              "host": [
-                "{{catalogo}}"
-              ],
-              "path": [
-                "videojuego",
-                "{{idVideojuego}}"
-              ]
-            }
-          },
-          "response": []
-        },
-        {
-          "name": "Eliminar Videojuego Creado",
-          "request": {
-            "method": "DELETE",
-            "header": [],
-            "url": {
-              "raw": "{{catalogo}}/videojuego/{{idVideojuego}}",
-              "host": [
-                "{{catalogo}}"
-              ],
-              "path": [
-                "videojuego",
-                "{{idVideojuego}}"
-              ]
-            }
-          },
-          "response": []
-        }
-      ]
-    },
-    {
       "name": "ms-usuarios (Semana 5)",
       "item": [
         {
@@ -1009,7 +628,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"username\":\"jugador1\",\r\n    \"email\":\"jugador1@duocplay.test\",\r\n    \"password\":\"Clave#2026\"\r\n}",
+              "raw": "{\r\n    \"username\":\"jugador3\",\r\n    \"email\":\"jugador3@duocplay.test\",\r\n    \"password\":\"Clave#2026\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1036,7 +655,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n    \"username\":\"jugador2\",\r\n    \"email\":\"jugador2@duocplay.test\",\r\n    \"password\":\"Clave#2026\",\r\n    \"rol\":\"ADMIN\"\r\n}",
+              "raw": "{\r\n    \"username\":\"jugador4\",\r\n    \"email\":\"jugador4@duocplay.test\",\r\n    \"password\":\"Clave#2026\",\r\n    \"rol\":\"ADMIN\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1174,7 +793,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\"email\":\"nuevo@duocplay.test\"}",
+              "raw": "{\"email\":\"nuevo1@duocplay.test\"}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1478,6 +1097,458 @@
               "path": [
                 "videojuego",
                 "compra"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "ms-gestion (Semana 6)",
+      "item": [
+        {
+          "name": "Catalogo Videojuegos",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gestion}}/videojuego",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ordenado Precio",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gestion}}/videojuego?orden=precio",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego"
+              ],
+              "query": [
+                {
+                  "key": "orden",
+                  "value": "precio"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ordenado Fecha",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gestion}}/videojuego?orden=fecha",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego"
+              ],
+              "query": [
+                {
+                  "key": "orden",
+                  "value": "fecha"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ordenado error valor permitido",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gestion}}/videojuego?orden=color",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego"
+              ],
+              "query": [
+                {
+                  "key": "orden",
+                  "value": "color"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar por ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gestion}}/videojuego/1",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar por ID inexistente",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gestion}}/videojuego/999",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego",
+                "999"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Videojuego No Auth",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 30,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{gestion}}/videojuego",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Videojuego Auth CLIENTE",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cliente1User}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cliente1Pass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 30,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{gestion}}/videojuego",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Videojuego Auth ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Crea el videojuego (201)\", () => pm.response.to.have.status(201));\r\npm.environment.set(\"idVideojuego\", pm.response.json().id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 30,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{gestion}}/videojuego",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Videojuego Auth ADMIN - Inválido",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"titulo\": \"\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 30,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{gestion}}/videojuego",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar Videojuego No Auth",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 30,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{gestion}}/videojuego/{{idVideojuego}}",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego",
+                "{{idVideojuego}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar Videojuego Auth ADMIN",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 999,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{gestion}}/videojuego/{{idVideojuego}}",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego",
+                "{{idVideojuego}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Editar plataforma inexistente",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PS10\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 30,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{gestion}}/videojuego/{{idVideojuego}}",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego",
+                "{{idVideojuego}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar Videojuego Creado",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{gestion}}/videojuego/{{idVideojuego}}",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego",
+                "{{idVideojuego}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Consultar Videojuego Eliminado",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{gestion}}/videojuego/{{idVideojuego}}",
+              "host": [
+                "{{gestion}}"
+              ],
+              "path": [
+                "videojuego",
+                "{{idVideojuego}}"
               ]
             }
           },

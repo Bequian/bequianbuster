@@ -19,7 +19,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const esNuestraApi =
     req.url.startsWith(environment.apiVideojuegos) ||
-    req.url.startsWith(environment.apiUsuarios);
+    req.url.startsWith(environment.apiUsuarios) || 
+    req.url.startsWith(environment.apiGestion);
 
   if (!esNuestraApi) {
     return next(req);

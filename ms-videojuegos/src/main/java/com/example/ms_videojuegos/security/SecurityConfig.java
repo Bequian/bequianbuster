@@ -36,7 +36,7 @@ public class SecurityConfig {
 
         corsConfig.setAllowedOrigins(allowedOrigins);
 
-        corsConfig.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        corsConfig.setAllowedMethods(List.of("GET", "POST", "OPTIONS"));
 
         //Agregado X.Requested-With para permitir peticiones AJAX desde el frontend Angular
         corsConfig.setAllowedHeaders(List.of("Authorization", "Content-Type", "X-Requested-With"));
@@ -54,7 +54,6 @@ public class SecurityConfig {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers(HttpMethod.GET, "/videojuego", "/videojuego/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/videojuego/compra").hasRole("CLIENTE")
-                .requestMatchers("/videojuego", "/videojuego/**").hasRole("ADMIN")
                 .anyRequest().denyAll()
             )
             .httpBasic(Customizer.withDefaults());

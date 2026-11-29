@@ -2,14 +2,21 @@ import { Injectable, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 
 import { VideojuegoApi } from '../services/videojuego-api';
+import { GestionApi } from '../services/gestion-api';
 
 import { FormularioVideojuego, Videojuego, VideojuegoRequest } from '../models/videojuego';
+
+
 
 /**
  * Patrón Facade.
  * Ofrece a los componentes una interfaz simple (cargar, buscar)
  * y oculta los detalles internos: llamadas HTTP, estado de carga
  * y traducción de errores a mensajes para el usuario.
+ * 
+ * También decide a qué microservicio va cada operación:
+ * lectura del catálogo → ms-videojuegos; administración → ms-gestion.
+ * Si mañana cambia un servicio, solo se modifica esta clase.
  *
  * Los componentes solo leen las señales y llaman métodos;
  * no conocen URLs, HttpClient ni códigos HTTP.
@@ -18,6 +25,7 @@ import { FormularioVideojuego, Videojuego, VideojuegoRequest } from '../models/v
 export class CatalogoFacade {
 
   private readonly api = inject(VideojuegoApi);
+  private readonly gestion = inject(GestionApi);
 
   // Estado expuesto a las vistas (solo lectura desde fuera)
   private readonly _videojuegos = signal<Videojuego[]>([]);
@@ -55,6 +63,15 @@ export class CatalogoFacade {
     });
   }
 
+  /** Listado de administración desde ms-gestion, con orden opcional. */
+  cargarGestion(orden?: string): void {
+    this.iniciarCarga();
+    this.gestion.listar(orden).subscribe({
+      next: datos => this.finalizarCarga(datos),
+      error: err => this.manejarError(err)
+    });
+  }
+
   /** Carga un videojuego por su ID (GET /videojuego/:id). */
   cargarDetalle(id: number): void {
     this._seleccionado.set(null);
@@ -85,7 +102,7 @@ export class CatalogoFacade {
   /** Carga un videojuego y lo entrega convertido a formulario (para editar). */
   cargarParaEditar(id: number, alCargar: (form: FormularioVideojuego) => void): void {
     this.iniciarCarga();
-    this.api.buscarPorId(id).subscribe({
+        this.gestion.buscarPorId(id).subscribe({
       next: videojuego => {
         this._cargando.set(false);
         alCargar(this.aFormulario(videojuego));
@@ -104,8 +121,8 @@ export class CatalogoFacade {
 
     const datos = this.aRequest(form);
     const peticion = id === null
-      ? this.api.crear(datos)
-      : this.api.actualizar(id, datos);
+      ? this.gestion.crear(datos)
+      : this.gestion.actualizar(id, datos);
 
     peticion.subscribe({
       next: videojuego => {
@@ -122,7 +139,7 @@ export class CatalogoFacade {
   /** Elimina un videojuego (DELETE) y lo quita de la lista local. */
   eliminar(id: number): void {
     this.limpiarMensajes();
-    this.api.eliminar(id).subscribe({
+        this.gestion.eliminar(id).subscribe({
       next: () => this._videojuegos.update(lista => lista.filter(v => v.id !== id)),
       error: err => this.manejarError(err)
     });
@@ -145,7 +162,7 @@ export class CatalogoFacade {
     let mensaje: string;
     switch (err.status) {
       case 0:
-        mensaje = 'No se pudo conectar con el servicio de videojuegos. Verifica que esté en ejecución.';
+        mensaje = 'No se pudo conectar con el servidor. Verifica que los servicios estén en ejecución.';
         break;
       case 400:
         // Errores de validación por campo (mapa "campos" del ErrorResponse)

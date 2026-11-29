@@ -20,6 +20,14 @@
           </a>
         </li>
         
+        @if (auth.esAdmin()) {
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/admin/productos" routerLinkActive="active" (click)="cerrarMenu()">
+            <i class="bi bi-box-seam me-1"></i>Productos
+          </a>
+        </li>
+        }
+        
         @if (auth.esCliente()) {
           <li class="nav-item">
             <a class="nav-link" routerLink="/carrito" routerLinkActive="active" (click)="cerrarMenu()">

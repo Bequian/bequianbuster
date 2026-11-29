@@ -10,7 +10,6 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import jakarta.servlet.http.HttpServletRequest;
-import com.example.ms_videojuegos.error.StockInsuficienteException;
 
 @RestControllerAdvice
 public class ErrorHandler {

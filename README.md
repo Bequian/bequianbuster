@@ -8,6 +8,17 @@ Tienda de videojuegos Full Stack compuesta por **dos microservicios Spring Boot*
 
 ## 📌 Historial de versiones
 
+### v6.0 – Semana 6: Integración del microservicio del arquetipo con el frontend
+- `ms-catalogo` se renombró a **`ms-gestion`** (generado con el arquetipo) y pasó a ser el microservicio de **administración de productos**: crear, editar, eliminar, precio y stock.
+- `ms-gestion` valida el rol `ADMIN` **consultando a `ms-usuarios`** (`GET /auth/perfil`), igual que `ms-videojuegos`. La lectura es pública.
+- `ms-videojuegos` queda como **tienda**: catálogo, búsqueda y compra. Su `POST`, `PUT` y `DELETE` de videojuegos se retiraron: cada microservicio tiene una sola responsabilidad.
+- Nueva pantalla **Gestión de productos** (`/admin/productos`) con las 5 operaciones del CRUD contra `ms-gestion`, indicadores de stock y orden con el patrón Strategy del backend.
+- El **Facade** decide a qué microservicio va cada operación: las pantallas existentes no cambiaron.
+- `ms-gestion` dockerizado, agregado a `compose.yaml` y al proxy Nginx (`/api/gestion/`).
+- Imágenes publicadas en **Docker Hub** (`bequian/bequianbuster-*:s6`).
+- Feedback de la evaluación anterior: carrito y checkout protegidos con `rolGuard('CLIENTE')`.
+- Desarrollo en la rama `feature/s6-gestion`.
+
 ### v5.0 – Semana 5: Docker y frontend completo (Sumativa 2)
 - **Dockerización**: Dockerfile multi-stage para ambos microservicios y para Angular + Nginx; `compose.yaml` con red propia, wallet montada como volumen de solo lectura y credenciales por variables de entorno.
 - **Nginx** sirve la SPA y actúa como proxy (`/api/videojuegos`, `/api/usuarios`): el navegador habla con un solo origen.
@@ -68,39 +79,49 @@ Tienda de videojuegos Full Stack compuesta por **dos microservicios Spring Boot*
 ## 🏗️ Arquitectura
 
 ```
-                 Navegador
-          http://localhost:4200
-                    │
-   ┌────────────────┴────────────────┐   red Docker: bequianbuster-red
-   │  frontend (Nginx :80)           │
-   │  · sirve la aplicación Angular  │
-   │  · /api/videojuegos/ ──┐        │
-   │  · /api/usuarios/   ───┼──┐     │
-   └────────────────────────┼──┼─────┘
-                            ▼  ▼
-         ┌──────────────────┐   ┌──────────────────┐
-         │  ms-videojuegos  │──►│   ms-usuarios    │
-         │  :8080 catálogo  │   │  :8081 identidad │
-         └────────┬─────────┘   └────────┬─────────┘
-                  │  GET /auth/perfil     │
-                  ▼                       ▼
-           ┌─────────────────────────────────────┐
-           │  Oracle Autonomous Database (OCI)   │
-           │     bb_videojuego · bb_usuarios     │
-           └─────────────────────────────────────┘
-              (wallet montada en /opt/wallet)
+                          Navegador
+                   http://localhost:4200
+                             │
+   ┌─────────────────────────┴──────────────────────────┐  red Docker: bequianbuster-red
+   │  frontend (Nginx :80)                              │
+   │  · sirve la aplicación Angular                     │
+   │  · /api/videojuegos/  /api/gestion/  /api/usuarios/│
+   └───────┬──────────────────┬──────────────────┬──────┘
+           ▼                  ▼                  ▼
+  ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
+  │ ms-videojuegos  │ │   ms-gestion    │ │   ms-usuarios   │
+  │ :8080 tienda    │ │ :8082 admin de  │ │ :8081 identidad │
+  │ catálogo/compra │ │ productos       │ │ login y perfil  │
+  └───────┬─────────┘ └───────┬─────────┘ └────────┬────────┘
+          │  GET /auth/perfil │  GET /auth/perfil  ▲
+          └───────────────────┴────────────────────┘
+          │                   │                    │
+          ▼                   ▼                    ▼
+        ┌──────────────────────────────────────────────┐
+        │     Oracle Autonomous Database (OCI)         │
+        │         bb_videojuego · bb_usuarios          │
+        └──────────────────────────────────────────────┘
+                 (wallet montada en /opt/wallet)
 ```
+
+| Microservicio | Responsabilidad | Origen |
+|---|---|---|
+| `ms-usuarios` | Cuentas, login, registro, perfil y roles | Semana 2 |
+| `ms-videojuegos` | Tienda: catálogo público, búsqueda y compra con descuento de stock | Semana 1–2 |
+| `ms-gestion` | Administración de productos: alta, edición, precio, stock y baja | **Generado con el arquetipo** (Semana 4) |
+
+`ms-videojuegos` y `ms-gestion` **no consultan** la tabla de usuarios: le piden a `ms-usuarios` que valide las credenciales y les devuelva el rol. Sobre el stock: el administrador lo **define** en `ms-gestion`, y la compra lo **descuenta** en `ms-videojuegos`.
 
 Cada microservicio es dueño de su propia tabla. `ms-videojuegos` **no consulta** la tabla de usuarios: le pide a `ms-usuarios` que valide las credenciales y le devuelva el rol.
 
 ### Flujo de autenticación
 
-1. El cliente envía la petición a `ms-videojuegos` con `Authorization: Basic ...`.
+1. El cliente envía la petición a `ms-videojuegos` o `ms-gestion` con `Authorization: Basic ...`.
 2. `RemoteUserProvider` reenvía esas credenciales a `ms-usuarios` → `GET /auth/perfil`.
 3. `ms-usuarios` valida contra Oracle (hash BCrypt) y responde `{ "user": "...", "rol": "..." }`.
 4. `ms-videojuegos` crea la autenticación con la autoridad `ROLE_<rol>` y Spring Security decide:
    - Credenciales inválidas o ausentes → **401 Unauthorized**
-   - Autenticado pero sin rol `ADMIN` → **403 Forbidden**
+   - Autenticado pero sin el rol requerido (`CLIENTE` para comprar, `ADMIN` para administrar) → **403 Forbidden**
 
 ---
 
@@ -136,7 +157,7 @@ bequianbuster/
 ├── arquetipos/
 │   ├── bb-base/                       # Proyecto origen del arquetipo
 │   └── bb-microservicio-archetype/    # Arquetipo Maven (plantillas)
-├── ms-catalogo/                       # Generado desde el arquetipo – puerto 8082
+├── ms-gestion/                        # Generado desde el arquetipo – puerto 8082
 ├── Postman/
 │   ├── Bequian Buster.postman_collection.json
 │   └── Entorno BB.postman_environment.json   # Plantilla sin contraseñas
@@ -149,11 +170,11 @@ bequianbuster/
 │       ├── guards/                # adminGuard, authGuard, rolGuard (Factory)
 │       ├── validators/            # Reglas de contraseña y directiva PasswordSegura
 │       ├── models/                # Videojuego, Sesion, ErrorResponse
-│       ├── services/              # VideojuegoApi (HTTP), Auth (sesión)
-│       ├── facades/               # CatalogoFacade (patrón Facade)
+│       ├── services/              # VideojuegoApi, GestionApi (HTTP), Auth, Carrito
+│       ├── facades/               # CatalogoFacade (patrón Facade, enruta a cada microservicio)
 │       ├── interceptors/          # authInterceptor
-│       ├── guards/                # adminGuard
-│       └── pages/                 # catalogo, detalle, formulario, login
+│       └── pages/                 # catalogo, detalle, formulario, login, registro, perfil,
+│                                  # carrito, checkout, productos, usuarios
 ├── Archivos SQL/
 │   ├── crear_videojuegos.sql      # Tabla bb_videojuego + 10 registros
 │   └── crear_usuarios.sql         # Tabla bb_usuarios
@@ -203,8 +224,6 @@ El modelo incluye además `plataforma`, `descripcion`, `precio`, `stock` e `imag
 
 ### Pantallas y operaciones
 
-### Pantallas y operaciones
-
 | Pantalla | Ruta | Operación | Acceso |
 |---|---|---|---|
 | Catálogo y búsqueda | `/catalogo` | `GET /videojuego` y `/videojuego/buscar` | Público |
@@ -215,8 +234,9 @@ El modelo incluye además `plataforma`, `descripcion`, `precio`, `stock` e `imag
 | Mi perfil | `/perfil` | `GET /auth/cuenta` y `PUT /auth/perfil` | Autenticado |
 | Carrito | `/carrito` | Lista en memoria (señales) | `CLIENTE` |
 | Checkout | `/checkout` | `POST /videojuego/compra` (pago simulado) | `CLIENTE` |
-| Nuevo / editar videojuego | `/admin/nuevo`, `/admin/editar/:id` | `POST` / `PUT /videojuego` | `ADMIN` |
-| Eliminar videojuego | Desde el catálogo | `DELETE /videojuego/{id}` | `ADMIN` |
+| Gestión de productos | `/admin/productos` | `GET /videojuego?orden=` en **ms-gestion** | `ADMIN` |
+| Nuevo / editar videojuego | `/admin/nuevo`, `/admin/editar/:id` | `GET /{id}`, `POST` y `PUT /videojuego` en **ms-gestion** | `ADMIN` |
+| Eliminar videojuego | Desde Gestión de productos o el catálogo | `DELETE /videojuego/{id}` en **ms-gestion** | `ADMIN` |
 | Gestión de usuarios | `/admin/usuarios` | `GET`, `PUT` y `DELETE /usuarios` | `ADMIN` |
 
 ### Roles
@@ -225,7 +245,7 @@ El modelo incluye además `plataforma`, `descripcion`, `precio`, `stock` e `imag
 |---|---|
 | Visitante | Catálogo, búsqueda, detalle, registro y recuperar contraseña |
 | `CLIENTE` | Lo anterior + carrito, compra simulada y mi perfil |
-| `ADMIN` | Lo anterior (sin carrito) + CRUD de videojuegos y gestión de usuarios (indicadores, filtros, cambio de rol y eliminación) |
+| `ADMIN` | Catálogo y detalle (sin carrito ni compra) + gestión de productos (CRUD, orden e indicadores de stock) y gestión de usuarios (indicadores, filtros, cambio de rol y eliminación) |
 
 ### Diseño responsivo (grid de 12 columnas)
 
@@ -263,9 +283,9 @@ Todos los formularios validan con HTML y Angular (`required`, `minlength`, `maxl
 | Patrón | Dónde | Problema que resuelve |
 |---|---|---|
 | **MVC** (arquetipo) | `models/` (Modelo), `pages/` (Vista), `facades/` + `services/` (Controlador) | Separa los datos, la presentación y la lógica |
-| **Facade** | `facades/catalogo-facade.ts` | Los componentes llaman métodos simples (`cargar`, `buscar`, `guardar`, `eliminar`) sin conocer HTTP, URLs, conversión de fechas ni códigos de error |
 | **Observer** | `Observable` de `HttpClient` y señales (`signal`, `computed`) en fachada, sesión y carrito | Las vistas se actualizan solas cuando cambian los datos (por ejemplo, el contador del carrito en la barra) |
-| **Singleton** | Servicios con `providedIn: 'root'` (`VideojuegoApi`, `Auth`, `Carrito`, `CatalogoFacade`) | Una única instancia compartida de la sesión, el carrito y el acceso a las APIs |
+| **Facade** | `facades/catalogo-facade.ts` | Los componentes llaman métodos simples (`cargar`, `cargarGestion`, `guardar`, `eliminar`) sin conocer HTTP, URLs, conversión de fechas ni códigos de error. Además **decide a qué microservicio va cada operación** (lectura → `ms-videojuegos`, administración → `ms-gestion`): al incorporar `ms-gestion`, las pantallas existentes no cambiaron |
+| **Singleton** | Servicios con `providedIn: 'root'` (`VideojuegoApi`, `GestionApi`, `Auth`, `Carrito`, `CatalogoFacade`) | Una única instancia compartida de la sesión, el carrito y el acceso a las APIs |
 | **Factory** | `guards/rol-guard.ts` → `rolGuard('ADMIN')`, `rolGuard('CLIENTE')` | Crea guards por rol desde una sola función, en vez de duplicar un guard por cada rol |
 | **Directiva validadora** | `validators/password-segura.ts` + `components/reglas-password` | Las reglas de contraseña se definen una vez y se reutilizan en registro y perfil |
 
@@ -274,10 +294,10 @@ Todos los formularios validan con HTML y Angular (`required`, `minlength`, `maxl
 Ejemplo, al crear un videojuego:
 
 1. `Formulario` (vista) llama a `facade.guardar(null, form, ...)`.
-2. `CatalogoFacade` convierte la fecha de `yyyy-MM-dd` a `dd-MM-yyyy` y llama a `VideojuegoApi.crear()`.
+2. `CatalogoFacade` convierte la fecha de `yyyy-MM-dd` a `dd-MM-yyyy` y llama a `GestionApi.crear()`.
 3. `authInterceptor` agrega `Authorization: Basic ...` y `X-Requested-With`.
-4. `ms-videojuegos` valida el rol `ADMIN` con `ms-usuarios`, guarda en Oracle y responde **201**.
-5. La fachada recibe la respuesta y la vista navega al detalle del videojuego creado.
+4. Nginx reenvía `/api/gestion/videojuego` a `ms-gestion`, que valida el rol `ADMIN` con `ms-usuarios`, guarda en Oracle y responde **201**.
+5. La fachada recibe la respuesta y la vista vuelve a Gestión de productos.
    Si hay un error, la fachada lo traduce a un mensaje y lo muestra en el formulario.
 
 ### Seguridad en el frontend
@@ -366,21 +386,21 @@ cd arquetipos\bb-microservicio-archetype
 
 > Si `create-from-project` falla con *"The specified user settings file does not exist"*, crear un archivo vacío `<settings></settings>` en `%USERPROFILE%\.m2\settings.xml`.
 
-## 📦 ms-catalogo (puerto 8082)
+## 📦 ms-gestion (puerto 8082)
 
-Reconstrucción del microservicio de la Semana 1, **generado con `bb-microservicio-archetype` 1.0.0** (ver el commit *"Generar microservicio ms-catalogo desde arquetipo"*). Usa la misma tabla `BB_VIDEOJUEGO` y no tiene seguridad, igual que el microservicio original.
+Microservicio de **administración de productos**, **generado con `bb-microservicio-archetype`** (ver el commit *"Generar microservicio ms-catalogo desde arquetipo"*; en la Semana 6 se renombró de `ms-catalogo` a `ms-gestion` con `git mv`, conservando el historial). Usa la tabla `BB_VIDEOJUEGO` y valida el rol `ADMIN` consultando a `ms-usuarios`.
 
 ### Endpoints
 
-| Método | Ruta | Respuestas |
-|---|---|---|
-| GET | `/videojuego` | 200 |
-| GET | `/videojuego?orden=titulo\|precio\|fecha` | 200 / 400 si el orden no existe |
-| GET | `/videojuego/{id}` | 200 / 404 |
-| POST | `/videojuego` | 201 / 400 |
-| PUT | `/videojuego/{id}` | 200 / 400 / 404 |
-| DELETE | `/videojuego/{id}` | 204 / 404 |
-| GET | `/estado` | 200 (heredado del arquetipo) |
+| Método | Ruta | Acceso | Respuestas |
+|---|---|---|---|
+| GET | `/videojuego` | Público | 200 |
+| GET | `/videojuego?orden=titulo\|precio\|fecha` | Público | 200 / 400 si el orden no existe |
+| GET | `/videojuego/{id}` | Público | 200 / 404 |
+| POST | `/videojuego` | `ADMIN` | 201 / 400 / 401 / 403 |
+| PUT | `/videojuego/{id}` | `ADMIN` | 200 / 400 / 401 / 403 / 404 |
+| DELETE | `/videojuego/{id}` | `ADMIN` | 204 / 401 / 403 / 404 |
+| GET | `/estado` | Público | 200 (heredado del arquetipo) |
 
 ### Patrón Strategy: orden del catálogo
 
@@ -397,7 +417,7 @@ Reconstrucción del microservicio de la Semana 1, **generado con `bb-microservic
 | Patrón | Origen | Dónde |
 |---|---|---|
 | Builder | Heredado del arquetipo | `error/ErrorResponse`, usado en `GlobalErrorHandler` |
-| Strategy | Propio de ms-catalogo | Paquete `orden` |
+| Strategy | Propio de ms-gestion | Paquete `orden` |
 | Singleton | Spring | Beans `@Service`, `@Component` y `@RestController` (una instancia por contexto) |
 
 ## 🎮 ms-videojuegos (puerto 8080)
@@ -425,14 +445,12 @@ Reconstrucción del microservicio de la Semana 1, **generado con `bb-microservic
 |---|---|---|---|
 | GET | `/videojuego` | Público | 200 |
 | GET | `/videojuego/{id}` | Público | 200 / 404 |
-| POST | `/videojuego` | `ADMIN` | 201 / 400 / 401 / 403 |
-| PUT | `/videojuego/{id}` | `ADMIN` | 200 / 400 / 401 / 403 / 404 |
-| DELETE | `/videojuego/{id}` | `ADMIN` | 204 / 401 / 403 / 404 |
+| GET | `/videojuego/buscar?titulo=&plataforma=&genero=` | Público | 200 |
 | POST | `/videojuego/compra` | `CLIENTE` | 200 / 400 / 401 / 403 / 404 / 409 |
 
-**Compra transaccional:** `POST /videojuego/compra` recibe `{"items":[{"id":1,"cantidad":2}]}` y descuenta el stock de cada producto dentro de una transacción (`@Transactional`). Si un producto no tiene stock suficiente, responde **409** y no se descuenta ninguno.
+> Desde la Semana 6, el alta, la edición y la baja de videojuegos están en `ms-gestion`. Un `POST`, `PUT` o `DELETE` sobre `/videojuego` en este servicio responde **401** sin credenciales o **403** con credenciales.
 
-### Ejemplo de body (POST / PUT)
+### Ejemplo de body (POST / PUT en ms-gestion)
 
 ```json
 {
@@ -528,6 +546,49 @@ Si la tabla está vacía, `InitUsers` crea tres cuentas de demostración (`admin
 
 ---
 
+## 🐳 Ejecución con Docker
+
+`compose.yaml` levanta 4 contenedores en la red `bequianbuster-red`:
+
+| Contenedor | Imagen (Docker Hub) | Puerto local |
+|---|---|---|
+| `bb-ms-usuarios` | `bequian/bequianbuster-ms-usuarios:s6` | 8081 |
+| `bb-ms-videojuegos` | `bequian/bequianbuster-ms-videojuegos:s6` | 8080 |
+| `bb-ms-gestion` | `bequian/bequianbuster-ms-gestion:s6` | 8082 |
+| `bb-frontend` | `bequian/bequianbuster-frontend:s6` | 4200 |
+
+- **Dockerfiles multi-stage**: se compila con Maven o Node y se ejecuta en una imagen liviana (JRE 21 o Nginx), con un usuario sin privilegios.
+- La **wallet** se monta como volumen de **solo lectura** en `/opt/wallet`: nunca queda dentro de la imagen.
+- Las **credenciales** llegan por variables de entorno; el `.env` real no se sube (solo `.env.example`).
+- Dentro de la red, los servicios se encuentran por su nombre (`http://ms-usuarios:8081`).
+- Los puertos se publican solo en `127.0.0.1`.
+
+Como las imágenes no contienen la wallet ni credenciales, se publicaron en Docker Hub sin exponer secretos.
+
+### Opción 1: usar las imágenes publicadas en Docker Hub
+
+```powershell
+copy .env.example .env      # completar WALLET_DIR (DB_USER y DB_PASSWORD como variables de entorno)
+docker compose pull
+docker compose up -d
+```
+
+### Opción 2: construir desde el código fuente
+
+```powershell
+docker compose up -d --build
+```
+
+### Publicar una versión nueva
+
+```powershell
+docker login
+docker compose build
+docker compose push
+```
+
+Abrir `http://localhost:4200`. Para detener: `docker compose down`.
+
 ## ☁️ Configuración
 
 ### 1. Wallet de Oracle
@@ -555,7 +616,7 @@ $seg = Read-Host "Clave de demostración CLIENTE2 (8+ caracteres)" -AsSecureStri
 $env:BB_CLIENTE2_PASS = [System.Net.NetworkCredential]::new('', $seg).Password
 Remove-Variable seg
 
-# Opcionales (ms-videojuegos) – tienen valor por defecto
+# Opcionales (ms-videojuegos y ms-gestion) – tienen valor por defecto
 BB_USERS_URL "http://localhost:8081"
 BB_CORS_ORIGIN "http://localhost:4200"
 ```
@@ -590,10 +651,10 @@ ng serve
 
 Abrir `http://localhost:4200`.
 
-Microservicio generado desde el arquetipo (independiente, sin autenticación):
+Microservicio de administración, generado desde el arquetipo (requiere `ms-usuarios` en ejecución para las operaciones `ADMIN`):
 
 ```powershell
-cd ms-catalogo
+cd ms-gestion
 .\mvnw.cmd spring-boot:run
 ```
 
@@ -605,8 +666,10 @@ Pruebas de las reglas de negocio con **JUnit 5**, **Mockito** y **AssertJ**. El 
 
 | Microservicio | Clase | Qué comprueba |
 |---|---|---|
-| `ms-videojuegos` | `VideojuegoServiceTest` (9) | Búsqueda de ID inexistente, normalización de filtros, actualización conserva el ID, eliminación del registro correcto, compra descuenta stock, stock insuficiente y compra "todo o nada" |
+| `ms-videojuegos` | `VideojuegoServiceTest` (5) | Búsqueda de ID inexistente, normalización de filtros, compra descuenta stock, stock insuficiente y compra "todo o nada" |
 | `ms-usuarios` | `UserServiceTest` (8) | Registro fuerza `CLIENTE` y guarda hash BCrypt, duplicados (409), cambio de contraseña con la actual incorrecta (400) y correcta, correo de otra cuenta (409), protección del último `ADMIN` |
+
+> En la Semana 6 las pruebas de edición y eliminación salieron de `ms-videojuegos` junto con esos métodos. En la Semana 7 se incorporan en `ms-gestion`, donde ahora vive esa lógica.
 
 ```powershell
 cd ms-videojuegos
@@ -657,16 +720,6 @@ Las credenciales se cargan como variables del environment (`{{adminUser}}`, `{{a
 | Eliminar | `DELETE :8080/videojuego/{{idVideojuego}}` | 204 |
 | Consultar el eliminado | `GET :8080/videojuego/{{idVideojuego}}` | 404 |
 
-### CRUD de usuarios (`admin`)
-
-| Caso | Petición | Esperado |
-|---|---|---|
-| Crear usuario | `POST :8081/usuarios` | 201 – guarda `idUsuario` |
-| Crear usuario duplicado | `POST :8081/usuarios` | 409 |
-| Consultar el creado | `GET :8081/usuarios/{{idUsuario}}` | 200 |
-| Actualizar correo | `PUT :8081/usuarios/{{idUsuario}}` | 200 |
-| Eliminar | `DELETE :8081/usuarios/{{idUsuario}}` | 204 |
-| Consultar el eliminado | `GET :8081/usuarios/{{idUsuario}}` | 404 |
 
 ### Registro y perfil propio (Semana 5)
 
@@ -691,22 +744,27 @@ Las credenciales se cargan como variables del environment (`{{adminUser}}`, `{{a
 | Compra "todo o nada" | `POST :8080/videojuego/compra` – 2 productos, el segundo sin stock | cliente1 | 409 – el primero tampoco se descuenta |
 | Compra sin productos | `POST :8080/videojuego/compra` con `"items": []` | cliente1 | 400 |
 
-### ms-catalogo – generado con el arquetipo (Semana 4, sin autenticación)
+### ms-gestion – administración de productos (Semana 6)
 
-| Caso | Petición | Esperado |
-|---|---|---|
-| Catálogo | `GET :8082/videojuego` | 200 |
-| Ordenado por precio | `GET :8082/videojuego?orden=precio` | 200 |
-| Ordenado por fecha | `GET :8082/videojuego?orden=fecha` | 200 |
-| Orden no permitido | `GET :8082/videojuego?orden=color` | 400 – lista los órdenes válidos |
-| Buscar por ID | `GET :8082/videojuego/1` | 200 |
-| ID inexistente | `GET :8082/videojuego/999` | 404 |
-| Crear | `POST :8082/videojuego` | 201 |
-| Editar stock | `PUT :8082/videojuego/{{idVideojuego}}` | 200 |
-| Plataforma no permitida | `PUT :8082/videojuego/{{idVideojuego}}` con `"PS3"` | 400 |
-| Eliminar | `DELETE :8082/videojuego/{{idVideojuego}}` | 204 |
+| Caso | Petición | Credenciales | Esperado |
+|---|---|---|---|
+| Catálogo | `GET :8082/videojuego` | Ninguna | 200 |
+| Ordenado por precio | `GET :8082/videojuego?orden=precio` | Ninguna | 200 |
+| Ordenado por fecha | `GET :8082/videojuego?orden=fecha` | Ninguna | 200 |
+| Orden no permitido | `GET :8082/videojuego?orden=color` | Ninguna | 400 – lista los órdenes válidos |
+| Buscar por ID | `GET :8082/videojuego/1` | Ninguna | 200 |
+| ID inexistente | `GET :8082/videojuego/999` | Ninguna | 404 |
+| Crear sin autenticación | `POST :8082/videojuego` | Ninguna | 401 |
+| Crear como cliente | `POST :8082/videojuego` | cliente1 | 403 |
+| Crear como administrador | `POST :8082/videojuego` | admin | 201 – el script guarda `idVideojuego` |
+| Datos inválidos | `POST :8082/videojuego` con título vacío | admin | 400 – errores por campo |
+| Editar sin autenticación | `PUT :8082/videojuego/{{idVideojuego}}` | Ninguna | 401 |
+| Editar | `PUT :8082/videojuego/{{idVideojuego}}` | admin | 200 |
+| Plataforma no permitida | `PUT :8082/videojuego/{{idVideojuego}}` con `"PS10"` | admin | 400 |
+| Eliminar | `DELETE :8082/videojuego/{{idVideojuego}}` | admin | 204 |
+| Consultar el eliminado | `GET :8082/videojuego/{{idVideojuego}}` | Ninguna | 404 |
 
-> Contra los contenedores Docker, las URLs son las mismas (`localhost:8080` y `localhost:8081`), porque `compose.yaml` publica esos puertos.
+> Contra los contenedores Docker, las URLs son las mismas (`localhost:8080`, `8081` y `8082`), porque `compose.yaml` publica esos puertos.
 
 ---
 

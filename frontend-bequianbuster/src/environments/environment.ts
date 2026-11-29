@@ -6,5 +6,6 @@
  */
 export const environment = {
   apiVideojuegos: '/api/videojuegos/videojuego',
-  apiUsuarios: '/api/usuarios'
+  apiUsuarios: '/api/usuarios',
+  apiGestion: '/api/gestion/videojuego'
 };
