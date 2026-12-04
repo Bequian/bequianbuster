@@ -35,6 +35,6 @@ export class App {
     this.cerrarMenu();
     this.carrito.vaciar();
     this.auth.cerrarSesion();
-    this.router.navigate(['/catalogo']);
+    void this.router.navigate(['/catalogo']);
   }
 }

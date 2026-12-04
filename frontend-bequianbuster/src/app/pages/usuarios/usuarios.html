@@ -35,11 +35,13 @@
   <div class="bb-panel p-3 mb-4">
     <div class="row g-2">
       <div class="col-12 col-md-8">
-        <input type="search" class="form-control" placeholder="Buscar por usuario o correo"
+        <label for="filtroTexto" class="visually-hidden">Buscar por usuario o correo</label>
+        <input id="filtroTexto" type="search" class="form-control" placeholder="Buscar por usuario o correo"
                [ngModel]="filtroTexto()" (ngModelChange)="filtroTexto.set($event)">
       </div>
       <div class="col-12 col-md-4">
-        <select class="form-select" [ngModel]="filtroRol()" (ngModelChange)="filtroRol.set($event)">
+        <label for="filtroRol" class="visually-hidden">Filtrar por rol</label>
+        <select id="filtroRol" class="form-select" [ngModel]="filtroRol()" (ngModelChange)="filtroRol.set($event)">
           <option value="">Todos los roles</option>
           <option value="ADMIN">Administradores</option>
           <option value="CLIENTE">Clientes</option>

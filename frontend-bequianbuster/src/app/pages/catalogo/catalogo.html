@@ -49,7 +49,8 @@
       <div class="col-12 col-md-6 col-lg-4">
         <div class="input-group">
           <span class="input-group-text"><i class="bi bi-hash"></i></span>
-          <input type="number" class="form-control" name="idBuscado" min="1"
+          <label for="idBuscado" class="visually-hidden">ID del videojuego</label>
+          <input id="idBuscado" type="number" class="form-control" name="idBuscado" min="1"
                  placeholder="Ir a un videojuego por ID" [(ngModel)]="idBuscado">
           <button type="submit" class="btn btn-outline-info">Ver</button>
         </div>
