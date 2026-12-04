@@ -1,4 +1,8 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+
 import { Checkout } from './checkout';
 
 describe('Checkout', () => {
@@ -8,6 +12,11 @@ describe('Checkout', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [Checkout],
+      providers: [
+        provideRouter([]),          // routerLink y ActivatedRoute
+        provideHttpClient(),
+        provideHttpClientTesting()  // HTTP simulado: no llama a los microservicios
+      ]
     }).compileComponents();
 
     fixture = TestBed.createComponent(Checkout);
