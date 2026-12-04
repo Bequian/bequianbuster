@@ -73,7 +73,13 @@
           "defaultConfiguration": "development"
         },
         "test": {
-          "builder": "@angular/build:unit-test"
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json",
+            "coverageInclude": ["src/**/*.ts"],
+            "coverageExclude": ["**/*.spec.ts", "**/*.d.ts"],
+            "coverageReporters": ["text-summary", "html", "lcov"]
+          }
         }
       }
     }
