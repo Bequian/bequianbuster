@@ -59,7 +59,7 @@ export class Catalogo implements OnInit {
   /** Navega al detalle del ID ingresado. */
   protected verPorId(): void {
     if (this.idBuscado && this.idBuscado > 0) {
-      this.router.navigate(['/videojuego', this.idBuscado]);
+      void this.router.navigate(['/videojuego', this.idBuscado]);
     }
   }
 
