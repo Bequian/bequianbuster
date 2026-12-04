@@ -8,6 +8,15 @@ Tienda de videojuegos Full Stack compuesta por **dos microservicios Spring Boot*
 
 ## 📌 Historial de versiones
 
+### v7.0 – Semana 7: Pruebas unitarias del frontend y cobertura con SonarQube
+- **142 pruebas unitarias** en Angular con **Vitest** (runner por defecto de Angular 21+, aceptado como equivalente a Karma) y **jsdom**.
+- Cobertura con **@vitest/coverage-v8**: informe HTML y `lcov.info`.
+- **SonarQube Community Build** local (Docker) y **SonarScanner npm**: el análisis importa el LCOV del frontend.
+- Resultado: **91,9 % de cobertura** (Overall Code) en SonarQube, partiendo de una línea base de 48,7 %. Quality Gate *Passed* y calificación **A** en Security, Reliability y Maintainability.
+- Corrección de los hallazgos de Reliability: promesas de navegación marcadas con `void` y etiquetas accesibles (WCAG 2 A) en campos de búsqueda.
+- Evidencias en `Evidencias/S7/`: capturas y copia del informe de cobertura.
+- Desarrollo en la rama `feature/s7-pruebas`.
+
 ### v6.0 – Semana 6: Integración del microservicio del arquetipo con el frontend
 - `ms-catalogo` se renombró a **`ms-gestion`** (generado con el arquetipo) y pasó a ser el microservicio de **administración de productos**: crear, editar, eliminar, precio y stock.
 - `ms-gestion` valida el rol `ADMIN` **consultando a `ms-usuarios`** (`GET /auth/perfil`), igual que `ms-videojuegos`. La lectura es pública.
@@ -145,6 +154,8 @@ Cada microservicio es dueño de su propia tabla. `ms-videojuegos` **no consulta*
 | Docker Desktop / Docker Compose | 4.99 / v5 |
 | Nginx | stable-alpine |
 | JUnit 5 / Mockito / AssertJ | Pruebas unitarias |
+| Vitest / jsdom / @vitest/coverage-v8 | Pruebas unitarias y cobertura del frontend |
+| SonarQube Community Build / @sonar/scan | Análisis estático y cobertura (local, Docker) |
 
 ---
 
@@ -157,13 +168,15 @@ bequianbuster/
 ├── arquetipos/
 │   ├── bb-base/                       # Proyecto origen del arquetipo
 │   └── bb-microservicio-archetype/    # Arquetipo Maven (plantillas)
-├── ms-gestion/                        # Generado desde el arquetipo – puerto 8082
+├── ms-gestion/                    # Generado desde el arquetipo – puerto 8082
+├── Evidencias/S7/                 # Capturas de pruebas y SonarQube + copia del informe de cobertura
 ├── Postman/
 │   ├── Bequian Buster.postman_collection.json
 │   └── Entorno BB.postman_environment.json   # Plantilla sin contraseñas
 ├── frontend-bequianbuster/        # Angular – puerto 4200
 │   ├── Dockerfile                 # Node 24 (build) + Nginx (ejecución)
 │   ├── nginx.conf                 # SPA + proxy hacia las APIs
+│   ├── sonar-project.properties   # Configuración del análisis SonarQube (sin token)
 │   ├── public/covers/             # Carátulas de los videojuegos
 │   └── src/app
 │       ├── components/            # ReglasPassword (reutilizable)
@@ -669,7 +682,7 @@ Pruebas de las reglas de negocio con **JUnit 5**, **Mockito** y **AssertJ**. El 
 | `ms-videojuegos` | `VideojuegoServiceTest` (5) | Búsqueda de ID inexistente, normalización de filtros, compra descuenta stock, stock insuficiente y compra "todo o nada" |
 | `ms-usuarios` | `UserServiceTest` (8) | Registro fuerza `CLIENTE` y guarda hash BCrypt, duplicados (409), cambio de contraseña con la actual incorrecta (400) y correcta, correo de otra cuenta (409), protección del último `ADMIN` |
 
-> En la Semana 6 las pruebas de edición y eliminación salieron de `ms-videojuegos` junto con esos métodos. En la Semana 7 se incorporan en `ms-gestion`, donde ahora vive esa lógica.
+> En la Semana 6 las pruebas de edición y eliminación salieron de `ms-videojuegos` junto con esos métodos. Se incorporarán en `ms-gestion`, donde ahora vive esa lógica, para la Sumativa 3.
 
 ```powershell
 cd ms-videojuegos
@@ -678,6 +691,77 @@ cd ms-videojuegos
 cd ..\ms-usuarios
 .\mvnw.cmd test "-Dtest=UserServiceTest"
 ```
+
+## 🔬 Pruebas del frontend y cobertura (Semana 7)
+
+### Herramientas
+
+| Herramienta | Rol |
+|---|---|
+| **Vitest** (builder `@angular/build:unit-test`) | Ejecuta las pruebas (`*.spec.ts`) |
+| **jsdom** | DOM simulado para probar componentes sin navegador |
+| **TestBed** | Entorno de Angular: inyección de dependencias y componentes |
+| **HttpTestingController** | Simula las respuestas de los microservicios (200, 201, 204, 400, 401, 403, 404, 409, 500) sin llamarlos |
+| **@vitest/coverage-v8** | Mide la cobertura y genera `html` y `lcov.info` |
+| **SonarScanner npm** | Envía el análisis y el LCOV a SonarQube |
+| **SonarQube** (local, Docker) | Visualiza cobertura, issues y Quality Gate |
+
+### Resultados
+
+| Métrica | Línea base | Final |
+|---|---|---|
+| Pruebas | 22 (10 fallando) | **142 exitosas** |
+| Statements (Vitest) | 51,3 % | 90,6 % |
+| Branches (Vitest) | 53,5 % | 95,2 % |
+| Functions (Vitest) | 31,4 % | 86,9 % |
+| Lines (Vitest) | 46,5 % | 89,4 % |
+| **Coverage – SonarQube (Overall Code)** | 48,7 % | **91,9 %** |
+
+No se excluyó ninguna página, servicio ni componente para subir el porcentaje: solo los `*.spec.ts` y las declaraciones `*.d.ts`.
+
+### Qué se prueba
+
+| Área | Archivos | Casos principales |
+|---|---|---|
+| Guards | `rol-guard`, `auth-guard`, `admin-guard` | Sin sesión → login; rol correcto → acceso; otro rol → catálogo (patrón Factory) |
+| Validadores | `password-rules`, `password-segura` | Las 6 reglas de contraseña, una por caso; límites de 8 y 72 caracteres; patrones de username y correo |
+| Interceptor | `auth-interceptor` | Agrega credenciales solo a las APIs propias; no reemplaza el `Authorization` del login; 401 cierra la sesión y 403 no |
+| Servicios | `auth`, `carrito`, `videojuego-api`, `gestion-api`, `usuario-api` | HTTP Basic con UTF-8, sesión en `sessionStorage`, límites de stock, compra con éxito y con 409, CRUD de ms-gestion |
+| Facade | `catalogo-facade` | Lectura → `VideojuegoApi` y administración → `GestionApi`; traducción de errores HTTP; conversión de fechas; POST o PUT según el id |
+| Pantallas | `login`, `registro`, `perfil`, `checkout`, `usuarios` y `App` | Validación de formularios, éxito, mensajes de error visibles en el DOM, comprobante de compra, filtros e indicadores |
+
+Las pruebas siguen la estructura **Arrange – Act – Assert** y usan **dobles de prueba** (`vi.fn`, `useValue`, `vi.spyOn`) en vez de los microservicios reales. Por eso no necesitan Docker, Oracle ni backend en ejecución. La integración real se comprueba aparte, con Postman y la aplicación en Docker.
+
+### Ejecutar las pruebas y la cobertura
+
+```powershell
+cd frontend-bequianbuster
+npm ci                    # solo la primera vez
+npm run test:ci           # ejecuta las pruebas una vez
+npm run test:coverage     # pruebas + informe en coverage/frontend-bequianbuster/
+```
+
+El informe HTML queda en `coverage/frontend-bequianbuster/index.html`.
+
+### Análisis con SonarQube (local)
+
+1. Levantar SonarQube (Docker) y abrir `http://localhost:9000`.
+2. Crear el proyecto local `bequianbuster-frontend` y generar un token de análisis.
+3. Ejecutar desde `frontend-bequianbuster`:
+
+```powershell
+npm run test:coverage
+
+$seguro = Read-Host "Token de SonarQube" -AsSecureString
+$env:SONAR_TOKEN = [System.Net.NetworkCredential]::new("", $seguro).Password
+Remove-Variable seguro
+
+npx sonar-scanner-npm
+
+Remove-Item Env:SONAR_TOKEN
+```
+
+> El token **nunca** se guarda en `sonar-project.properties` ni en el repositorio: se entrega por la variable de entorno `SONAR_TOKEN` y se elimina al terminar.
 
 ## 🧪 Pruebas en Postman
 
