@@ -1,16 +1,31 @@
 import { TestBed } from '@angular/core/testing';
-import { CanActivateFn } from '@angular/router';
+import { signal } from '@angular/core';
+import { ActivatedRouteSnapshot, Router, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
+
 import { adminGuard } from './admin-guard';
+import { Auth } from '../services/auth';
 
 describe('adminGuard', () => {
-  const executeGuard: CanActivateFn = (...guardParameters) =>
-    TestBed.runInInjectionContext(() => adminGuard(...guardParameters));
+  const esAdmin = signal(false);
+
+  const ejecutar = () =>
+    TestBed.runInInjectionContext(() =>
+      adminGuard({} as ActivatedRouteSnapshot, {} as RouterStateSnapshot));
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
+    TestBed.configureTestingModule({
+      providers: [provideRouter([]), { provide: Auth, useValue: { esAdmin } }]
+    });
   });
 
-  it('should be created', () => {
-    expect(executeGuard).toBeTruthy();
+  it('un ADMIN puede entrar', () => {
+    esAdmin.set(true);
+    expect(ejecutar()).toBe(true);
+  });
+
+  it('un usuario que no es ADMIN va al login', () => {
+    esAdmin.set(false);
+    const resultado = ejecutar() as UrlTree;
+    expect(TestBed.inject(Router).serializeUrl(resultado)).toBe('/login');
   });
 });
