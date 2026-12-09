@@ -106,8 +106,12 @@ describe('Catalogo', () => {
 
   it('si se cancela la confirmación no elimina nada', () => {
     vi.spyOn(window, 'confirm').mockReturnValue(false);
+
     component['eliminar'](zelda);
-    // http.verify() en afterEach confirma que no salió ninguna petición
+
+    expect(window.confirm).toHaveBeenCalled();
+    http.expectNone(`${environment.apiGestion}/1`);
+    expect(fixture.nativeElement.textContent).toContain('Zelda');
   });
 
   it('si la carátula no carga, muestra el logo como respaldo', () => {
