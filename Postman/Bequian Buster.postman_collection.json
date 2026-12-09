@@ -944,7 +944,138 @@
       "name": "ms-videojuegos (Semana 5)",
       "item": [
         {
+          "name": "Stock antes de Comprar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200\", () => pm.response.to.have.status(200));",
+                  "pm.environment.set(\"stockAntes\", pm.response.json().stock);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/1",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Compra exitosa (cliente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const antes = Number(pm.environment.get(\"stockAntes\"));",
+                  "pm.test(\"Compra aceptada (200) y stock descontado en 1\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json()[0].stock).to.eql(antes - 1);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cliente1User}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cliente1Pass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"items\":[{\"id\":1,\"cantidad\":1}]}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/compra",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "compra"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Stock después de comprar",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const antes = Number(pm.environment.get(\"stockAntes\"));",
+                  "pm.test(\"Oracle guardó el nuevo stock\", () => {",
+                  "  pm.expect(pm.response.json().stock).to.eql(antes - 1);",
+                  "});",
+                  "pm.environment.set(\"stockDespues\", pm.response.json().stock);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/1",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Compra como Admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"El admin no compra: 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "basic",
@@ -978,6 +1109,17 @@
         },
         {
           "name": "Comprar cantidad superior a stock",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Stock insuficiente: 409\", () => { pm.response.to.have.status(409); pm.expect(pm.response.json().mensaje).to.include(\"Stock insuficiente\"); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "basic",
@@ -1020,6 +1162,17 @@
         },
         {
           "name": "Compra superior a stock de 2 juegos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Todo o nada: 409\", () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "basic",
@@ -1061,7 +1214,49 @@
           "response": []
         },
         {
+          "name": "Stock sin cambios tras compra rechazada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"La compra rechazada no descontó el juego 1 (todo o nada)\", () => {",
+                  "  pm.expect(pm.response.json().stock).to.eql(Number(pm.environment.get(\"stockDespues\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/1",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "1"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Compra sin items",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sin productos: 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "basic",
@@ -1109,6 +1304,17 @@
       "item": [
         {
           "name": "Catalogo Videojuegos",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 y al menos 5 productos\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json()).to.be.an(\"array\").with.length.of.at.least(5); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -1126,6 +1332,17 @@
         },
         {
           "name": "Ordenado Precio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ordenado de menor a mayor precio\", () => { const precios = pm.response.json().map(v => v.precio); pm.expect(precios).to.eql([...precios].sort((a, b) => a - b)); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -1149,6 +1366,17 @@
         },
         {
           "name": "Ordenado Fecha",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const aNumero = f => Number(f.split(\"-\").reverse().join(\"\")); pm.test(\"Lanzamientos más recientes primero\", () => { const fechas = pm.response.json().map(v => aNumero(v.fechaLanzamiento)); pm.expect(fechas).to.eql([...fechas].sort((a, b) => b - a)); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -1172,6 +1400,17 @@
         },
         {
           "name": "Ordenado error valor permitido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 e indica los órdenes válidos\", () => { pm.response.to.have.status(400); pm.expect(pm.response.json().mensaje).to.include(\"Valores permitidos\"); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -1195,6 +1434,17 @@
         },
         {
           "name": "Buscar por ID",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 y el videojuego 1\", () => { pm.response.to.have.status(200); pm.expect(pm.response.json().id).to.eql(1); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -1213,6 +1463,17 @@
         },
         {
           "name": "Buscar por ID inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
@@ -1231,6 +1492,17 @@
         },
         {
           "name": "Crear Videojuego No Auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sin credenciales: 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "POST",
             "header": [],
@@ -1257,6 +1529,17 @@
         },
         {
           "name": "Crear Videojuego Auth CLIENTE",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Un cliente no administra productos: 403\", () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "basic",
@@ -1304,7 +1587,11 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "pm.test(\"Crea el videojuego (201)\", () => pm.response.to.have.status(201));\r\npm.environment.set(\"idVideojuego\", pm.response.json().id);"
+                  "pm.test(\"Crea el videojuego (201)\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Devuelve los datos enviados\", () => {",
+                  "  pm.expect(pm.response.json().titulo).to.eql(JSON.parse(pm.request.body.raw).titulo);",
+                  "});",
+                  "pm.environment.set(\"idVideojuego\", pm.response.json().id);"
                 ]
               }
             }
@@ -1350,6 +1637,17 @@
         },
         {
           "name": "Crear Videojuego Auth ADMIN - Inválido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400 con el error del campo titulo\", () => { pm.response.to.have.status(400); pm.expect(pm.response.json().datos).to.have.property(\"titulo\"); });"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "basic",
@@ -1391,6 +1689,17 @@
         },
         {
           "name": "Editar Videojuego No Auth",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Sin credenciales: 401\", () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "noauth"
@@ -1421,6 +1730,26 @@
         },
         {
           "name": "Editar Videojuego Auth ADMIN",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const enviado = JSON.parse(pm.request.body.raw);",
+                  "",
+                  "pm.test(\"Actualiza (200) con el precio y stock enviados\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(pm.response.json().precio).to.eql(enviado.precio);",
+                  "  pm.expect(pm.response.json().stock).to.eql(enviado.stock);",
+                  "});",
+                  "",
+                  "pm.environment.set(\"precioEsperado\", enviado.precio);",
+                  "pm.environment.set(\"stockEsperado\", enviado.stock);"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "basic",
@@ -1441,7 +1770,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 14990,\r\n  \"stock\": 999,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
+              "raw": "{\r\n  \"titulo\": \"Hades\",\r\n  \"desarrollador\": \"Supergiant Games\",\r\n  \"fechaLanzamiento\": \"17-09-2020\",\r\n  \"plataforma\": \"PC\",\r\n  \"genero\": \"Roguelike\",\r\n  \"descripcion\": \"Zagreus intenta escapar del inframundo.\",\r\n  \"precio\": 9990,\r\n  \"stock\": 50,\r\n  \"imagen\": \"img/videojuegos/hades.jpg\"\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1462,7 +1791,52 @@
           "response": []
         },
         {
+          "name": "La tienda ve el cambio",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"ms-videojuegos muestra el precio y el stock actualizados\", () => {",
+                  "  pm.response.to.have.status(200);",
+                  "  const v = pm.response.json();",
+                  "  pm.expect(v.precio).to.eql(Number(pm.environment.get(\"precioEsperado\")));",
+                  "  pm.expect(v.stock).to.eql(Number(pm.environment.get(\"stockEsperado\")));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/{{idVideojuego}}",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "{{idVideojuego}}"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
           "name": "Editar plataforma inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Plataforma no permitida: 400\", () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "basic",
@@ -1505,6 +1879,17 @@
         },
         {
           "name": "Eliminar Videojuego Creado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Eliminado: 204\", () => pm.response.to.have.status(204));"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "basic",
@@ -1538,6 +1923,17 @@
         },
         {
           "name": "Consultar Videojuego Eliminado",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Ya no existe: 404\", () => pm.response.to.have.status(404));"
+                ]
+              }
+            }
+          ],
           "request": {
             "method": "GET",
             "header": [],
