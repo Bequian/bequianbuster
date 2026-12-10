@@ -8,6 +8,14 @@ Tienda de videojuegos Full Stack compuesta por **dos microservicios Spring Boot*
 
 ## 📌 Historial de versiones
 
+### v8.0 – Semana 8: Cierre del desarrollo Full Stack (Sumativa 3)
+- **Pruebas unitarias de `ms-gestion`** (JUnit 5 + Mockito + AssertJ): crear, actualizar precio y stock, eliminar e id inexistente (404), y las tres estrategias de orden más un orden inválido (400). Con esto, los tres microservicios tienen pruebas de sus reglas de negocio.
+- **Healthchecks** en Docker Compose: `ms-videojuegos` y `ms-gestion` esperan a que `ms-usuarios` esté *healthy*, y el frontend espera a los tres (`depends_on: condition: service_healthy`).
+- **Postman con comprobaciones automáticas** (`pm.test`): códigos HTTP, datos devueltos, cambio de precio y stock visible desde la tienda, stock descontado en Oracle tras una compra y transacción "todo o nada" verificada.
+- Imágenes `s8` construidas desde la versión final del código.
+- Evidencias actualizadas en `Evidencias/S8/`.
+- Desarrollo en la rama `feature/s8-cierre`.
+
 ### v7.0 – Semana 7: Pruebas unitarias del frontend y cobertura con SonarQube
 - **142 pruebas unitarias** en Angular con **Vitest** (runner por defecto de Angular 21+, aceptado como equivalente a Karma) y **jsdom**.
 - Cobertura con **@vitest/coverage-v8**: informe HTML y `lcov.info`.
@@ -120,6 +128,11 @@ Tienda de videojuegos Full Stack compuesta por **dos microservicios Spring Boot*
 | `ms-gestion` | Administración de productos: alta, edición, precio, stock y baja | **Generado con el arquetipo** (Semana 4) |
 
 `ms-videojuegos` y `ms-gestion` **no consultan** la tabla de usuarios: le piden a `ms-usuarios` que valide las credenciales y les devuelva el rol. Sobre el stock: el administrador lo **define** en `ms-gestion`, y la compra lo **descuenta** en `ms-videojuegos`.
+
+### Decisiones de arquitectura
+
+- **Tabla de productos compartida.** `ms-videojuegos` y `ms-gestion` usan la misma tabla `BB_VIDEOJUEGO`, de modo que un cambio administrativo se refleja de inmediato en la tienda. Las responsabilidades están separadas por operación: `ms-gestion` es el responsable del catálogo (alta, edición, precio, stock y baja) y `ms-videojuegos` solo lee y descuenta stock en una compra. En una arquitectura de microservicios más avanzada, cada servicio tendría su propia base de datos y `ms-videojuegos` solicitaría el descuento de inventario a `ms-gestion` mediante su API o mediante eventos.
+- **Autenticación.** HTTP Basic, validado por `ms-usuarios` y consultado por los otros dos servicios, es suficiente para el alcance académico y la ejecución local. Para producción se usaría **HTTPS** y **tokens de duración limitada** (por ejemplo, JWT), para no conservar las credenciales del usuario en el navegador.
 
 Cada microservicio es dueño de su propia tabla. `ms-videojuegos` **no consulta** la tabla de usuarios: le pide a `ms-usuarios` que valide las credenciales y le devuelva el rol.
 
@@ -565,16 +578,27 @@ Si la tabla está vacía, `InitUsers` crea tres cuentas de demostración (`admin
 
 | Contenedor | Imagen (Docker Hub) | Puerto local |
 |---|---|---|
-| `bb-ms-usuarios` | `bequian/bequianbuster-ms-usuarios:s6` | 8081 |
-| `bb-ms-videojuegos` | `bequian/bequianbuster-ms-videojuegos:s6` | 8080 |
-| `bb-ms-gestion` | `bequian/bequianbuster-ms-gestion:s6` | 8082 |
-| `bb-frontend` | `bequian/bequianbuster-frontend:s6` | 4200 |
+| `bb-ms-usuarios` | `bequian/bequianbuster-ms-usuarios:s8` | 8081 |
+| `bb-ms-videojuegos` | `bequian/bequianbuster-ms-videojuegos:s8` | 8080 |
+| `bb-ms-gestion` | `bequian/bequianbuster-ms-gestion:s8` | 8082 |
+| `bb-frontend` | `bequian/bequianbuster-frontend:s8` | 4200 |
 
 - **Dockerfiles multi-stage**: se compila con Maven o Node y se ejecuta en una imagen liviana (JRE 21 o Nginx), con un usuario sin privilegios.
 - La **wallet** se monta como volumen de **solo lectura** en `/opt/wallet`: nunca queda dentro de la imagen.
 - Las **credenciales** llegan por variables de entorno; el `.env` real no se sube (solo `.env.example`).
 - Dentro de la red, los servicios se encuentran por su nombre (`http://ms-usuarios:8081`).
 - Los puertos se publican solo en `127.0.0.1`.
+
+### Healthchecks y orden de inicio
+
+| Servicio | Comprobación | Espera a |
+|---|---|---|
+| `ms-usuarios` | `GET /estado` | — |
+| `ms-videojuegos` | `GET /videojuego` (comprueba también la conexión con Oracle) | `ms-usuarios` *healthy* |
+| `ms-gestion` | `GET /estado` | `ms-usuarios` *healthy* |
+| `frontend` | `GET /` (Nginx) | los tres microservicios *healthy* |
+
+`depends_on` por sí solo define el orden de **creación** de los contenedores. Con `condition: service_healthy`, cada servicio espera a que su dependencia **responda de verdad**. El estado se revisa con `docker compose ps`.
 
 Como las imágenes no contienen la wallet ni credenciales, se publicaron en Docker Hub sin exponer secretos.
 
@@ -681,8 +705,8 @@ Pruebas de las reglas de negocio con **JUnit 5**, **Mockito** y **AssertJ**. El 
 |---|---|---|
 | `ms-videojuegos` | `VideojuegoServiceTest` (5) | Búsqueda de ID inexistente, normalización de filtros, compra descuenta stock, stock insuficiente y compra "todo o nada" |
 | `ms-usuarios` | `UserServiceTest` (8) | Registro fuerza `CLIENTE` y guarda hash BCrypt, duplicados (409), cambio de contraseña con la actual incorrecta (400) y correcta, correo de otra cuenta (409), protección del último `ADMIN` |
-
-> En la Semana 6 las pruebas de edición y eliminación salieron de `ms-videojuegos` junto con esos métodos. Se incorporarán en `ms-gestion`, donde ahora vive esa lógica, para la Sumativa 3.
+| `ms-gestion` | `VideojuegoServiceTest` (9) | Listar con y sin orden (delegación en Strategy), orden inválido (400), id inexistente (404), crear limpiando datos e imagen vacía como `null`, actualizar precio y stock conservando el id, eliminar existente e inexistente |
+| `ms-gestion` | `SelectorOrdenTest` (6) | Orden por título (sin distinguir mayúsculas), precio y fecha; clave con mayúsculas y espacios; la lista original no se modifica; orden inexistente con los valores permitidos |
 
 ```powershell
 cd ms-videojuegos
@@ -690,6 +714,9 @@ cd ms-videojuegos
 
 cd ..\ms-usuarios
 .\mvnw.cmd test "-Dtest=UserServiceTest"
+
+cd ..\ms-gestion
+.\mvnw.cmd test "-Dtest=VideojuegoServiceTest,SelectorOrdenTest"
 ```
 
 ## 🔬 Pruebas del frontend y cobertura (Semana 7)
@@ -770,6 +797,8 @@ Environment (plantilla sin valores): `Postman/Entorno BB.postman_environment.jso
 
 Las credenciales se cargan como variables del environment (`{{adminUser}}`, `{{adminPass}}`, etc.), completadas solo en *Current value*; la colección no contiene contraseñas.
 
+Las carpetas **ms-videojuegos (Semana 5)** y **ms-gestion (Semana 6)** incluyen **comprobaciones automáticas** (`pm.test`) del código HTTP y de los datos devueltos. Se ejecutan con *Run folder* en el orden de la carpeta, porque algunas peticiones guardan valores (`idVideojuego`, `stockAntes`, `precioEsperado`…) que las siguientes verifican.
+
 ### Solo lectura (público)
 
 | Caso | Petición | Esperado |
@@ -821,11 +850,15 @@ Las credenciales se cargan como variables del environment (`{{adminUser}}`, `{{a
 
 ### Compra con descuento de stock (Semana 5)
 
+| Stock antes de comprar | `GET :8080/videojuego/1` | Ninguna | 200 – guarda `stockAntes` |
+| Compra exitosa | `POST :8080/videojuego/compra` – 1 unidad del juego 1 | cliente1 | 200 – stock = `stockAntes` − 1 |
+| Stock después de comprar | `GET :8080/videojuego/1` | Ninguna | Oracle guardó el nuevo stock |
 | Caso | Petición | Credenciales | Esperado |
 |---|---|---|---|
 | Admin no compra | `POST :8080/videojuego/compra` | admin | 403 |
 | Cantidad mayor al stock | `POST :8080/videojuego/compra` – 1 producto con cantidad 999 | cliente1 | 409 – stock insuficiente |
 | Compra "todo o nada" | `POST :8080/videojuego/compra` – 2 productos, el segundo sin stock | cliente1 | 409 – el primero tampoco se descuenta |
+| Stock sin cambios tras compra rechazada | `GET :8080/videojuego/1` | Ninguna | El juego 1 no se descontó (todo o nada) |
 | Compra sin productos | `POST :8080/videojuego/compra` con `"items": []` | cliente1 | 400 |
 
 ### ms-gestion – administración de productos (Semana 6)
@@ -844,6 +877,7 @@ Las credenciales se cargan como variables del environment (`{{adminUser}}`, `{{a
 | Datos inválidos | `POST :8082/videojuego` con título vacío | admin | 400 – errores por campo |
 | Editar sin autenticación | `PUT :8082/videojuego/{{idVideojuego}}` | Ninguna | 401 |
 | Editar | `PUT :8082/videojuego/{{idVideojuego}}` | admin | 200 |
+| La tienda ve el cambio | `GET :8080/videojuego/{{idVideojuego}}` | Ninguna | ms-videojuegos devuelve el precio y stock editados en ms-gestion |
 | Plataforma no permitida | `PUT :8082/videojuego/{{idVideojuego}}` con `"PS10"` | admin | 400 |
 | Eliminar | `DELETE :8082/videojuego/{{idVideojuego}}` | admin | 204 |
 | Consultar el eliminado | `GET :8082/videojuego/{{idVideojuego}}` | Ninguna | 404 |

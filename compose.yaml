@@ -7,7 +7,7 @@ services:
 
   ms-usuarios:
     build: ./ms-usuarios
-    image: bequian/bequianbuster-ms-usuarios:s6
+    image: bequian/bequianbuster-ms-usuarios:s8
     container_name: bb-ms-usuarios
     ports:
       - "127.0.0.1:8081:8081"
@@ -20,10 +20,16 @@ services:
       - ${WALLET_DIR:?Falta WALLET_DIR en el archivo .env}:/opt/wallet:ro
     networks:
       - bb-red
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8081/estado"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
 
   ms-videojuegos:
     build: ./ms-videojuegos
-    image: bequian/bequianbuster-ms-videojuegos:s6
+    image: bequian/bequianbuster-ms-videojuegos:s8
     container_name: bb-ms-videojuegos
     ports:
       - "127.0.0.1:8080:8080"
@@ -37,14 +43,21 @@ services:
     volumes:
       - ${WALLET_DIR:?Falta WALLET_DIR en el archivo .env}:/opt/wallet:ro
     depends_on:
-      - ms-usuarios
+      ms-usuarios:
+        condition: service_healthy
     networks:
       - bb-red
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/videojuego"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
 
 
   ms-gestion:
     build: ./ms-gestion
-    image: bequian/bequianbuster-ms-gestion:s6
+    image: bequian/bequianbuster-ms-gestion:s8
     container_name: bb-ms-gestion
     ports:
       - "127.0.0.1:8082:8082"
@@ -57,20 +70,35 @@ services:
     volumes:
       - ${WALLET_DIR:?Falta WALLET_DIR en el archivo .env}:/opt/wallet:ro
     depends_on:
-      - ms-usuarios
+      ms-usuarios:
+        condition: service_healthy
     networks:
       - bb-red
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8082/estado"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 60s
 
   frontend:
     build: ./frontend-bequianbuster
-    image: bequian/bequianbuster-frontend:s6
+    image: bequian/bequianbuster-frontend:s8
     container_name: bb-frontend
     ports:
       - "127.0.0.1:4200:80"
     depends_on:
-      - ms-usuarios
-      - ms-videojuegos
-      - ms-gestion
+      ms-usuarios:
+        condition: service_healthy
+      ms-videojuegos:
+        condition: service_healthy
+      ms-gestion:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://localhost/"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     networks:
       - bb-red
 
