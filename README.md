@@ -12,6 +12,11 @@ Tienda de videojuegos Full Stack compuesta por **dos microservicios Spring Boot*
 - **Pruebas unitarias de `ms-gestion`** (JUnit 5 + Mockito + AssertJ): crear, actualizar precio y stock, eliminar e id inexistente (404), y las tres estrategias de orden más un orden inválido (400). Con esto, los tres microservicios tienen pruebas de sus reglas de negocio.
 - **Healthchecks** en Docker Compose: `ms-videojuegos` y `ms-gestion` esperan a que `ms-usuarios` esté *healthy*, y el frontend espera a los tres (`depends_on: condition: service_healthy`).
 - **Postman con comprobaciones automáticas** (`pm.test`): códigos HTTP, datos devueltos, cambio de precio y stock visible desde la tienda, stock descontado en Oracle tras una compra y transacción "todo o nada" verificada.
+- **Feedback de la Semana 7 aplicado:**
+  - Pruebas de comportamiento en **detalle**, **formulario de productos** y **recuperar contraseña**: lectura del id desde la URL (`RouterTestingHarness`), botón Editar solo para ADMIN, formulario vacío que no se envía, errores del backend visibles junto al campo y envío simulado con temporizadores falsos (`vi.useFakeTimers`).
+  - **Reporte de ejecución de pruebas** en SonarQube (`vitest-sonar-reporter` → `sonar.testExecutionReportPaths`): cantidad de pruebas, resultado y duración, además de la cobertura.
+  - Prueba del catálogo independiente del orden de ejecución, y aserciones explícitas según la regla S2699 de SonarQube.
+- Resultado final: **161 pruebas** y **97,8 % de cobertura** (Overall Code) en SonarQube.
 - Imágenes `s8` construidas desde la versión final del código.
 - Evidencias actualizadas en `Evidencias/S8/`.
 - Desarrollo en la rama `feature/s8-cierre`.
@@ -730,19 +735,20 @@ cd ..\ms-gestion
 | **TestBed** | Entorno de Angular: inyección de dependencias y componentes |
 | **HttpTestingController** | Simula las respuestas de los microservicios (200, 201, 204, 400, 401, 403, 404, 409, 500) sin llamarlos |
 | **@vitest/coverage-v8** | Mide la cobertura y genera `html` y `lcov.info` |
-| **SonarScanner npm** | Envía el análisis y el LCOV a SonarQube |
+| **vitest-sonar-reporter** | Genera `coverage/sonar-report.xml` (formato genérico de SonarQube) con el resultado y la duración de cada prueba |
+| **SonarScanner npm** | Envía el análisis, la cobertura (LCOV) y el reporte de ejecución a SonarQube |
 | **SonarQube** (local, Docker) | Visualiza cobertura, issues y Quality Gate |
 
 ### Resultados
 
-| Métrica | Línea base | Final |
-|---|---|---|
-| Pruebas | 22 (10 fallando) | **142 exitosas** |
-| Statements (Vitest) | 51,3 % | 90,6 % |
-| Branches (Vitest) | 53,5 % | 95,2 % |
-| Functions (Vitest) | 31,4 % | 86,9 % |
-| Lines (Vitest) | 46,5 % | 89,4 % |
-| **Coverage – SonarQube (Overall Code)** | 48,7 % | **91,9 %** |
+| Métrica | Línea base (S7) | Semana 7 | Final (S8) |
+|---|---|---|---|
+| Pruebas | 22 (10 fallando) | 142 exitosas | **161 exitosas** |
+| Statements (Vitest) | 51,3 % | 90,6 % | 96,8 % |
+| Branches (Vitest) | 53,5 % | 95,2 % | 99,1 % |
+| Functions (Vitest) | 31,4 % | 86,9 % | 93,7 % |
+| Lines (Vitest) | 46,5 % | 89,4 % | 96,8 % |
+| **Coverage – SonarQube (Overall Code)** | 48,7 % | 91,9 % | **97,8 %** |
 
 No se excluyó ninguna página, servicio ni componente para subir el porcentaje: solo los `*.spec.ts` y las declaraciones `*.d.ts`.
 
@@ -755,7 +761,7 @@ No se excluyó ninguna página, servicio ni componente para subir el porcentaje:
 | Interceptor | `auth-interceptor` | Agrega credenciales solo a las APIs propias; no reemplaza el `Authorization` del login; 401 cierra la sesión y 403 no |
 | Servicios | `auth`, `carrito`, `videojuego-api`, `gestion-api`, `usuario-api` | HTTP Basic con UTF-8, sesión en `sessionStorage`, límites de stock, compra con éxito y con 409, CRUD de ms-gestion |
 | Facade | `catalogo-facade` | Lectura → `VideojuegoApi` y administración → `GestionApi`; traducción de errores HTTP; conversión de fechas; POST o PUT según el id |
-| Pantallas | `login`, `registro`, `perfil`, `checkout`, `usuarios` y `App` | Validación de formularios, éxito, mensajes de error visibles en el DOM, comprobante de compra, filtros e indicadores |
+| Pantallas | `login`, `registro`, `perfil`, `recuperar`, `catalogo`, `detalle`, `formulario`, `checkout`, `usuarios` y `App` | Validación de formularios (campos en rojo y envío bloqueado), éxito y errores del backend visibles en el DOM, filtros del catálogo, detalle leído desde la URL, permisos por rol, comprobante de compra, indicadores |
 
 Las pruebas siguen la estructura **Arrange – Act – Assert** y usan **dobles de prueba** (`vi.fn`, `useValue`, `vi.spyOn`) en vez de los microservicios reales. Por eso no necesitan Docker, Oracle ni backend en ejecución. La integración real se comprueba aparte, con Postman y la aplicación en Docker.
 
@@ -787,6 +793,15 @@ npx sonar-scanner-npm
 
 Remove-Item Env:SONAR_TOKEN
 ```
+
+SonarQube recibe dos reportes generados por `npm run test:coverage`:
+
+| Reporte | Archivo | Propiedad en `sonar-project.properties` |
+|---|---|---|
+| Cobertura | `coverage/frontend-bequianbuster/lcov.info` | `sonar.javascript.lcov.reportPaths` |
+| Ejecución de pruebas | `coverage/sonar-report.xml` | `sonar.testExecutionReportPaths` |
+
+La cantidad de pruebas, las fallas y la duración se ven en **Measures → Coverage** (*Unit Tests*).
 
 > El token **nunca** se guarda en `sonar-project.properties` ni en el repositorio: se entrega por la variable de entorno `SONAR_TOKEN` y se elimina al terminar.
 
