@@ -78,7 +78,11 @@
             "tsConfig": "tsconfig.spec.json",
             "coverageInclude": ["src/**/*.ts"],
             "coverageExclude": ["**/*.spec.ts", "**/*.d.ts"],
-            "coverageReporters": ["text-summary", "html", "lcov"]
+            "coverageReporters": ["text-summary", "html", "lcov"],
+            "reporters": [
+              "default",
+              ["vitest-sonar-reporter", { "outputFile": "coverage/sonar-report.xml" }]
+            ]
           }
         }
       }

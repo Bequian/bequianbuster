@@ -1,0 +1,212 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testExecutions version="1">
+  <file path="src\app\app.spec.ts">
+    <testCase name="App - crea la aplicación" duration="275" />
+    <testCase name="App - muestra la marca BequianBuster en la barra de navegación" duration="130" />
+  </file>
+  <file path="src\app\facades\catalogo-facade.spec.ts">
+    <testCase name="CatalogoFacade (patrón Facade) - lectura del catálogo → ms-videojuegos - cargar publica la lista y termina la carga" duration="42" />
+    <testCase name="CatalogoFacade (patrón Facade) - lectura del catálogo → ms-videojuegos - buscar entrega los filtros a la API" duration="6" />
+    <testCase name="CatalogoFacade (patrón Facade) - lectura del catálogo → ms-videojuegos - cargarDetalle publica el videojuego seleccionado" duration="5" />
+    <testCase name="CatalogoFacade (patrón Facade) - lectura del catálogo → ms-videojuegos - cargarDetalle de un id inexistente muestra el mensaje del backend" duration="6" />
+    <testCase name="CatalogoFacade (patrón Facade) - traducción de errores HTTP a mensajes - un error 0 muestra: &quot;No se pudo conectar con el servidor. Ve…&quot;" duration="22" />
+    <testCase name="CatalogoFacade (patrón Facade) - traducción de errores HTTP a mensajes - un error 401 muestra: &quot;Tu sesión no es válida. Inicia sesión n…&quot;" duration="10" />
+    <testCase name="CatalogoFacade (patrón Facade) - traducción de errores HTTP a mensajes - un error 403 muestra: &quot;No tienes permisos para realizar esta a…&quot;" duration="5" />
+    <testCase name="CatalogoFacade (patrón Facade) - traducción de errores HTTP a mensajes - un error 404 muestra: &quot;El videojuego solicitado no existe.&quot;" duration="5" />
+    <testCase name="CatalogoFacade (patrón Facade) - traducción de errores HTTP a mensajes - un error 500 muestra: &quot;Error interno del servidor&quot;" duration="7" />
+    <testCase name="CatalogoFacade (patrón Facade) - traducción de errores HTTP a mensajes - un error 503 muestra: &quot;Error inesperado (503).&quot;" duration="5" />
+    <testCase name="CatalogoFacade (patrón Facade) - traducción de errores HTTP a mensajes - limpiarMensajes borra el error y los errores por campo" duration="16" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - cargarGestion pide el listado a ms-gestion con el orden elegido" duration="27" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - formularioVacio entrega todos los campos vacíos" duration="7" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - cargarParaEditar convierte la fecha dd-MM-yyyy a yyyy-MM-dd del input date" duration="9" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - cargarParaEditar con error no llama al formulario" duration="11" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - guardar sin id crea (POST): limpia textos, convierte la fecha e imagen vacía → null" duration="48" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - guardar con id actualiza (PUT) ese videojuego" duration="33" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - un 400 de ms-gestion muestra los errores por campo (formato &quot;datos&quot;)" duration="5" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - también entiende el formato &quot;campos&quot; de ms-usuarios" duration="5" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - un 400 sin detalle no deja errores por campo" duration="5" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - eliminar quita el videojuego de la lista local" duration="5" />
+    <testCase name="CatalogoFacade (patrón Facade) - administración → ms-gestion - si eliminar falla (403), la lista no cambia" duration="5" />
+  </file>
+  <file path="src\app\guards\admin-guard.spec.ts">
+    <testCase name="adminGuard - un ADMIN puede entrar" duration="6" />
+    <testCase name="adminGuard - un usuario que no es ADMIN va al login" duration="5" />
+  </file>
+  <file path="src\app\guards\auth-guard.spec.ts">
+    <testCase name="authGuard - con sesión activa permite el acceso" duration="10" />
+    <testCase name="authGuard - sin sesión redirige al login" duration="7" />
+  </file>
+  <file path="src\app\guards\rol-guard.spec.ts">
+    <testCase name="rolGuard (patrón Factory) - sin sesión redirige al login" duration="23" />
+    <testCase name="rolGuard (patrón Factory) - con el rol solicitado permite el acceso" duration="22" />
+    <testCase name="rolGuard (patrón Factory) - con otro rol redirige al catálogo (un ADMIN no entra al checkout)" duration="16" />
+  </file>
+  <file path="src\app\interceptors\auth-interceptor.spec.ts">
+    <testCase name="authInterceptor - sin sesión agrega X-Requested-With, pero no Authorization" duration="7" />
+    <testCase name="authInterceptor - con sesión agrega las credenciales guardadas" duration="4" />
+    <testCase name="authInterceptor - no reemplaza un Authorization que ya viene en la petición (login)" duration="7" />
+    <testCase name="authInterceptor - no envía credenciales a dominios externos" duration="7" />
+    <testCase name="authInterceptor - un 401 con sesión cierra la sesión y propaga el error" duration="6" />
+    <testCase name="authInterceptor - un 403 no cierra la sesión (el usuario existe, pero no tiene permiso)" duration="5" />
+  </file>
+  <file path="src\app\pages\carrito\carrito.spec.ts">
+    <testCase name="Carrito - should create" duration="190" />
+  </file>
+  <file path="src\app\pages\catalogo\catalogo.spec.ts">
+    <testCase name="Catalogo - muestra los videojuegos que entrega ms-videojuegos" duration="475" />
+    <testCase name="Catalogo - buscar envía los filtros y muestra solo los resultados" duration="68" />
+    <testCase name="Catalogo - limpiar borra los filtros y vuelve a cargar el catálogo completo" duration="60" />
+    <testCase name="Catalogo - ir a un ID válido navega al detalle; un ID vacío o 0 no navega" duration="45" />
+    <testCase name="Catalogo - agregar al carrito avisa y respeta el stock" duration="43" />
+    <testCase name="Catalogo - eliminar pide confirmación y, si se acepta, usa ms-gestion" duration="43" />
+    <testCase name="Catalogo - si se cancela la confirmación no elimina nada" duration="32" />
+    <testCase name="Catalogo - si la carátula no carga, muestra el logo como respaldo" duration="37" />
+  </file>
+  <file path="src\app\pages\checkout\checkout.spec.ts">
+    <testCase name="Checkout (compra simulada) - con datos de despacho inválidos no compra" duration="299" />
+    <testCase name="Checkout (compra simulada) - confirma la compra, muestra el comprobante y vacía el carrito" duration="189" />
+    <testCase name="Checkout (compra simulada) - un error 409 muestra el aviso y conserva el carrito" duration="118" />
+    <testCase name="Checkout (compra simulada) - un error 403 muestra el aviso y conserva el carrito" duration="70" />
+    <testCase name="Checkout (compra simulada) - un error 0 muestra el aviso y conserva el carrito" duration="59" />
+    <testCase name="Checkout (compra simulada) - un error 500 muestra el aviso y conserva el carrito" duration="39" />
+  </file>
+  <file path="src\app\pages\detalle\detalle.spec.ts">
+    <testCase name="Detalle - lee el id de la URL y muestra los datos del videojuego" duration="185" />
+    <testCase name="Detalle - un videojuego sin stock aparece como &quot;Agotado&quot;" duration="55" />
+    <testCase name="Detalle - si el videojuego no existe muestra el mensaje del backend" duration="80" />
+    <testCase name="Detalle - un cliente o visitante no ve el botón Editar" duration="29" />
+    <testCase name="Detalle - un ADMIN ve el botón Editar de ese videojuego" duration="54" />
+    <testCase name="Detalle - si la carátula no carga, muestra el logo" duration="121" />
+  </file>
+  <file path="src\app\pages\formulario\formulario.spec.ts">
+    <testCase name="Formulario (administración de productos) - en /admin/nuevo parte vacío y en modo creación, sin pedir datos" duration="475" />
+    <testCase name="Formulario (administración de productos) - en /admin/editar/7 carga el videojuego desde ms-gestion y adapta la fecha al input" duration="42" />
+    <testCase name="Formulario (administración de productos) - enviar el formulario vacío marca los campos inválidos y no llama al backend" duration="114" />
+    <testCase name="Formulario (administración de productos) - con datos válidos crea el videojuego (POST) y vuelve a Gestión de productos" duration="71" />
+    <testCase name="Formulario (administración de productos) - en modo edición guarda con PUT sobre el mismo id" duration="24" />
+    <testCase name="Formulario (administración de productos) - si ms-gestion rechaza los datos (400), muestra el error junto al campo y no navega" duration="72" />
+  </file>
+  <file path="src\app\pages\login\login.spec.ts">
+    <testCase name="Login - con el formulario inválido marca los campos y no llama al backend" duration="244" />
+    <testCase name="Login - con credenciales válidas inicia sesión (usuario sin espacios) y va al catálogo" duration="117" />
+    <testCase name="Login - un error 401 muestra &quot;Usuario o contraseña incorrectos.&quot; en la pantalla" duration="145" />
+    <testCase name="Login - un error 0 muestra &quot;No se pudo conectar con el servicio de …&quot; en la pantalla" duration="61" />
+    <testCase name="Login - un error 500 muestra &quot;Error inesperado (500).&quot; en la pantalla" duration="53" />
+  </file>
+  <file path="src\app\pages\perfil\perfil.spec.ts">
+    <testCase name="Perfil - al abrir carga la cuenta y precarga el correo" duration="329" />
+    <testCase name="Perfil - si no puede cargar la cuenta muestra un aviso" duration="36" />
+    <testCase name="Perfil - con el formulario inválido no guarda" duration="81" />
+    <testCase name="Perfil - no guarda si la contraseña nueva y su confirmación no coinciden" duration="94" />
+    <testCase name="Perfil - cambiar solo el correo no envía contraseñas" duration="80" />
+    <testCase name="Perfil - cambiar la contraseña envía la actual y la nueva, y luego limpia los campos" duration="145" />
+    <testCase name="Perfil - un error 409 muestra &quot;Ese correo ya está registrado en otra c…&quot;" duration="58" />
+    <testCase name="Perfil - un error 0 muestra &quot;No se pudo conectar con el servicio de …&quot;" duration="44" />
+    <testCase name="Perfil - un error 400 muestra &quot;La contraseña actual no es correcta&quot;" duration="53" />
+    <testCase name="Perfil - un error 500 muestra &quot;Error inesperado (500).&quot;" duration="31" />
+    <testCase name="Perfil - un 400 con errores por campo los deja disponibles para el formulario" duration="44" />
+  </file>
+  <file path="src\app\pages\productos\productos.spec.ts">
+    <testCase name="Productos - should create" duration="260" />
+  </file>
+  <file path="src\app\pages\recuperar\recuperar.spec.ts">
+    <testCase name="Recuperar contraseña (simulada) - sin correo no envía y pide ingresarlo" duration="207" />
+    <testCase name="Recuperar contraseña (simulada) - un correo con formato inválido no se envía" duration="146" />
+    <testCase name="Recuperar contraseña (simulada) - con un correo válido simula el envío y muestra la confirmación" duration="105" />
+  </file>
+  <file path="src\app\pages\registro\registro.spec.ts">
+    <testCase name="Registro - con el formulario inválido no envía nada" duration="244" />
+    <testCase name="Registro - si las contraseñas no coinciden no envía nada" duration="101" />
+    <testCase name="Registro - registra la cuenta, inicia sesión automáticamente y va al catálogo" duration="153" />
+    <testCase name="Registro - un 400 muestra el mensaje y los errores por campo del backend" duration="171" />
+    <testCase name="Registro - un error 400 muestra &quot;Revisa los datos ingresados.&quot;" duration="56" />
+    <testCase name="Registro - un error 409 muestra &quot;El nombre de usuario o el correo ya est…&quot;" duration="59" />
+    <testCase name="Registro - un error 0 muestra &quot;No se pudo conectar con el servicio de …&quot;" duration="72" />
+    <testCase name="Registro - un error 500 muestra &quot;Error inesperado (500).&quot;" duration="59" />
+  </file>
+  <file path="src\app\pages\usuarios\usuarios.spec.ts">
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - carga las cuentas y calcula los indicadores" duration="307" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - filtra por texto (usuario o correo) y por rol" duration="133" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - reconoce la cuenta propia para no permitir modificarla" duration="93" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - elegir el mismo rol no llama al backend" duration="69" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - cambiar el rol actualiza la lista y avisa" duration="44" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - si el backend rechaza el cambio (409), muestra su mensaje y la lista no cambia" duration="46" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - si se cancela la confirmación, no elimina" duration="35" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - al confirmar, elimina la cuenta de la lista y avisa" duration="35" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - si eliminar falla, muestra el error" duration="41" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - si la carga falla con 403 muestra &quot;No tienes permisos para gestionar usuar…&quot;" duration="17" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - si la carga falla con 409 muestra &quot;Operación no permitida.&quot;" duration="19" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - si la carga falla con 500 muestra &quot;Error interno del servidor&quot;" duration="21" />
+    <testCase name="Usuarios (gestión de cuentas, ADMIN) - si la carga falla con 502 muestra &quot;Error inesperado (502).&quot;" duration="10" />
+  </file>
+  <file path="src\app\services\auth.spec.ts">
+    <testCase name="Auth - sin sesión guardada parte sin autenticar" duration="34" />
+    <testCase name="Auth - login envía HTTP Basic y guarda la sesión con el usuario normalizado" duration="17" />
+    <testCase name="Auth - codifica tildes y ñ en UTF-8 (btoa por sí solo no las acepta)" duration="7" />
+    <testCase name="Auth - con credenciales inválidas (401) no guarda la sesión" duration="87" />
+    <testCase name="Auth - recupera la sesión guardada al recargar la página" duration="19" />
+    <testCase name="Auth - ignora una sesión guardada dañada" duration="10" />
+    <testCase name="Auth - registrar hace POST /auth/registro con los datos del formulario" duration="6" />
+    <testCase name="Auth - cuenta hace GET /auth/cuenta" duration="5" />
+    <testCase name="Auth - al cambiar la contraseña actualiza las credenciales guardadas" duration="27" />
+    <testCase name="Auth - si solo cambia el correo, las credenciales se mantienen" duration="34" />
+    <testCase name="Auth - cerrarSesion borra la sesión de memoria y de sessionStorage" duration="41" />
+  </file>
+  <file path="src\app\services\carrito.spec.ts">
+    <testCase name="Carrito - parte vacío" duration="82" />
+    <testCase name="Carrito - suma unidades del mismo producto y calcula el total" duration="34" />
+    <testCase name="Carrito - no permite superar el stock disponible" duration="5" />
+    <testCase name="Carrito - rechaza un producto sin stock" duration="5" />
+    <testCase name="Carrito - cambiarCantidad respeta el stock y no modifica otros productos" duration="6" />
+    <testCase name="Carrito - cambiarCantidad con 0 quita el producto" duration="5" />
+    <testCase name="Carrito - quitar elimina un producto y vaciar los elimina todos" duration="5" />
+    <testCase name="Carrito - se guarda en sessionStorage y se recupera al recargar" duration="14" />
+    <testCase name="Carrito - ignora un carrito guardado dañado" duration="7" />
+    <testCase name="Carrito - confirmarCompra envía los productos, genera la orden y vacía el carrito" duration="27" />
+    <testCase name="Carrito - si la compra falla (409 sin stock), el carrito queda intacto" duration="37" />
+  </file>
+  <file path="src\app\services\gestion-api.spec.ts">
+    <testCase name="GestionApi (ms-gestion) - listar sin orden no envía parámetros" duration="10" />
+    <testCase name="GestionApi (ms-gestion) - listar con orden envía ?orden= (Strategy en el backend)" duration="6" />
+    <testCase name="GestionApi (ms-gestion) - buscarPorId hace GET /videojuego/{id}" duration="7" />
+    <testCase name="GestionApi (ms-gestion) - crear hace POST con los datos y recibe el videojuego con su id" duration="8" />
+    <testCase name="GestionApi (ms-gestion) - actualizar hace PUT /videojuego/{id}" duration="5" />
+    <testCase name="GestionApi (ms-gestion) - eliminar hace DELETE /videojuego/{id} (204 sin contenido)" duration="5" />
+  </file>
+  <file path="src\app\services\usuario-api.spec.ts">
+    <testCase name="UsuarioApi (administración de cuentas) - listar hace GET /usuarios" duration="6" />
+    <testCase name="UsuarioApi (administración de cuentas) - cambiarRol envía solo email y rol (nunca la contraseña)" duration="5" />
+    <testCase name="UsuarioApi (administración de cuentas) - eliminar hace DELETE /usuarios/{id}" duration="5" />
+  </file>
+  <file path="src\app\services\videojuego-api.spec.ts">
+    <testCase name="VideojuegoApi (ms-videojuegos) - listar hace GET /videojuego" duration="9" />
+    <testCase name="VideojuegoApi (ms-videojuegos) - buscarPorId hace GET /videojuego/{id}" duration="4" />
+    <testCase name="VideojuegoApi (ms-videojuegos) - buscar envía solo los filtros que tienen valor" duration="5" />
+    <testCase name="VideojuegoApi (ms-videojuegos) - buscar por plataforma" duration="4" />
+    <testCase name="VideojuegoApi (ms-videojuegos) - comprar envía el id y la cantidad de cada producto" duration="5" />
+  </file>
+  <file path="src\app\validators\password-rules.spec.ts">
+    <testCase name="REGLAS_PASSWORD (mismas reglas que ms-usuarios) - una contraseña que cumple las 6 reglas no falla ninguna" duration="1" />
+    <testCase name="REGLAS_PASSWORD (mismas reglas que ms-usuarios) - &quot;Ab1#&quot; incumple solo la regla &quot;longitud&quot;" duration="1" />
+    <testCase name="REGLAS_PASSWORD (mismas reglas que ms-usuarios) - &quot;AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAb1#&quot; incumple solo la regla &quot;longitud&quot;" duration="0" />
+    <testCase name="REGLAS_PASSWORD (mismas reglas que ms-usuarios) - &quot;bequian#2026&quot; incumple solo la regla &quot;mayuscula&quot;" duration="0" />
+    <testCase name="REGLAS_PASSWORD (mismas reglas que ms-usuarios) - &quot;BEQUIAN#2026&quot; incumple solo la regla &quot;minuscula&quot;" duration="0" />
+    <testCase name="REGLAS_PASSWORD (mismas reglas que ms-usuarios) - &quot;Bequian#Duoc&quot; incumple solo la regla &quot;numero&quot;" duration="0" />
+    <testCase name="REGLAS_PASSWORD (mismas reglas que ms-usuarios) - &quot;Bequian2026&quot; incumple solo la regla &quot;especial&quot;" duration="0" />
+    <testCase name="REGLAS_PASSWORD (mismas reglas que ms-usuarios) - &quot;Bequian #2026&quot; incumple solo la regla &quot;espacios&quot;" duration="0" />
+    <testCase name="REGLAS_PASSWORD (mismas reglas que ms-usuarios) - el límite exacto de 8 y de 72 caracteres se acepta" duration="0" />
+    <testCase name="Patrones de username y correo - username &quot;jugador1&quot; → true" duration="0" />
+    <testCase name="Patrones de username y correo - username &quot;j.uno-2&quot; → true" duration="0" />
+    <testCase name="Patrones de username y correo - username &quot;1jugador&quot; → false" duration="0" />
+    <testCase name="Patrones de username y correo - username &quot;_admin&quot; → false" duration="0" />
+    <testCase name="Patrones de username y correo - correo &quot;jugador@duoc.cl&quot; → true" duration="0" />
+    <testCase name="Patrones de username y correo - correo &quot;nombre.apellido@correo.com&quot; → true" duration="0" />
+    <testCase name="Patrones de username y correo - correo &quot;sin-arroba.cl&quot; → false" duration="0" />
+    <testCase name="Patrones de username y correo - correo &quot;jugador@duoc&quot; → false" duration="0" />
+  </file>
+  <file path="src\app\validators\password-segura.spec.ts">
+    <testCase name="PasswordSegura (directiva validadora) - un campo vacío no se evalúa (eso lo controla &quot;required&quot;)" duration="2" />
+    <testCase name="PasswordSegura (directiva validadora) - una contraseña segura es válida" duration="1" />
+    <testCase name="PasswordSegura (directiva validadora) - informa todas las reglas que no se cumplen" duration="1" />
+  </file>
+</testExecutions>
