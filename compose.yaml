@@ -7,7 +7,7 @@ services:
 
   ms-usuarios:
     build: ./ms-usuarios
-    image: bequian/bequianbuster-ms-usuarios:s8
+    image: bequian/bequianbuster-ms-usuarios:s8.1
     container_name: bb-ms-usuarios
     ports:
       - "127.0.0.1:8081:8081"
@@ -29,7 +29,7 @@ services:
 
   ms-videojuegos:
     build: ./ms-videojuegos
-    image: bequian/bequianbuster-ms-videojuegos:s8
+    image: bequian/bequianbuster-ms-videojuegos:s8.1
     container_name: bb-ms-videojuegos
     ports:
       - "127.0.0.1:8080:8080"
@@ -57,7 +57,7 @@ services:
 
   ms-gestion:
     build: ./ms-gestion
-    image: bequian/bequianbuster-ms-gestion:s8
+    image: bequian/bequianbuster-ms-gestion:s8.1
     container_name: bb-ms-gestion
     ports:
       - "127.0.0.1:8082:8082"
@@ -83,7 +83,7 @@ services:
 
   frontend:
     build: ./frontend-bequianbuster
-    image: bequian/bequianbuster-frontend:s8
+    image: bequian/bequianbuster-frontend:s8.1
     container_name: bb-frontend
     ports:
       - "127.0.0.1:4200:80"
