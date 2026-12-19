@@ -981,10 +981,24 @@
               "script": {
                 "type": "text/javascript",
                 "exec": [
-                  "const antes = Number(pm.environment.get(\"stockAntes\"));",
-                  "pm.test(\"Compra aceptada (200) y stock descontado en 1\", () => {",
-                  "  pm.response.to.have.status(200);",
-                  "  pm.expect(pm.response.json()[0].stock).to.eql(antes - 1);",
+                  "pm.test(\"201 Created: la compra se registró como pedido\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const pedido = pm.response.json();",
+                  "pm.test(\"Oracle asignó un número de pedido\", () => {",
+                  "    pm.expect(pedido.id).to.be.a(\"number\");",
+                  "    pm.collectionVariables.set(\"pedidoId\", pedido.id);",
+                  "});",
+                  "",
+                  "pm.test(\"El total es la suma de los subtotales\", () => {",
+                  "    const suma = pedido.detalles.reduce((s, d) => s + d.subtotal, 0);",
+                  "    pm.expect(pedido.total).to.eql(suma);",
+                  "});",
+                  "",
+                  "pm.test(\"Guarda el despacho y el usuario autenticado\", () => {",
+                  "    pm.expect(pedido.nombre).to.eql(\"Cliente Prueba\");",
+                  "    pm.expect(pedido.usuario).to.be.a(\"string\").and.not.empty;",
                   "});"
                 ]
               }
@@ -1010,7 +1024,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\"items\":[{\"id\":1,\"cantidad\":1}]}",
+              "raw": "{\r\n    \"items\":[{\"id\":1,\"cantidad\":1}],\r\n    \"despacho\": { \"nombre\": \"Cliente Prueba\", \"direccion\": \"Calle Falsa 123\", \"comuna\": \"Santiago\", \"telefono\": \"+56912345678\" }\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1140,7 +1154,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\"items\":[{\"id\":1,\"cantidad\":999}]}",
+              "raw": "{\r\n    \"items\":[{\"id\":1,\"cantidad\":999}],\r\n    \"despacho\": { \"nombre\": \"Cliente Prueba\", \"direccion\": \"Calle Falsa 123\", \"comuna\": \"Santiago\", \"telefono\": \"+56912345678\" }\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1193,7 +1207,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\"items\":[{\"id\":1,\"cantidad\":1},{\"id\":2,\"cantidad\":999}]}",
+              "raw": "{\r\n    \"items\":[{\"id\":1,\"cantidad\":1},{\"id\":2,\"cantidad\":999}],\r\n      \"despacho\": { \"nombre\": \"Cliente Prueba\", \"direccion\": \"Calle Falsa 123\", \"comuna\": \"Santiago\", \"telefono\": \"+56912345678\" }\r\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1277,7 +1291,7 @@
             "header": [],
             "body": {
               "mode": "raw",
-              "raw": "{\"items\":[]}",
+              "raw": "{\"items\":[],  \"despacho\": { \"nombre\": \"Cliente Prueba\", \"direccion\": \"Calle Falsa 123\", \"comuna\": \"Santiago\", \"telefono\": \"+56912345678\" }}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -1951,6 +1965,366 @@
           "response": []
         }
       ]
+    },
+    {
+      "name": "EFT - Pedidos (Semana 9)",
+      "item": [
+        {
+          "name": "Compra registra pedido",
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cliente1User}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cliente1Pass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"items\": [{ \"id\": 1, \"cantidad\": 1 }],\r\n  \"despacho\": { \"nombre\": \"Cliente Prueba\", \"direccion\": \"Calle Falsa 123\", \"comuna\": \"Santiago\", \"telefono\": \"+56912345678\" }\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/compra",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "compra"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Compra sin despacho",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"400: el despacho es obligatorio\", () => {",
+                  "    pm.response.to.have.status(400);",
+                  "});",
+                  "pm.test(\"El mensaje lo explica\", () => {",
+                  "    pm.expect(pm.response.text()).to.include(\"despacho\");",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cliente1User}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cliente1Pass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "POST",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"items\": [{ \"id\": 1, \"cantidad\": 1 }]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/compra",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "compra"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mis pedidos (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403: el rol no tiene permiso\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/pedidos/mios",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "pedidos",
+                "mios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mis Pedidos (Cliente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "",
+                  "const lista = pm.response.json();",
+                  "",
+                  "pm.test(\"Incluye el pedido recién creado\", () => {",
+                  "    const id = Number(pm.collectionVariables.get(\"pedidoId\"));",
+                  "    pm.expect(lista.map(p => p.id)).to.include(id);",
+                  "});",
+                  "",
+                  "pm.test(\"Todos los pedidos son del mismo cliente\", () => {",
+                  "    const usuarios = new Set(lista.map(p => p.usuario));",
+                  "    pm.expect(usuarios.size).to.eql(1);",
+                  "});",
+                  "",
+                  "pm.test(\"Ordenados del más reciente al más antiguo\", () => {",
+                  "    const ids = lista.map(p => p.id);",
+                  "    pm.expect(ids).to.eql([...ids].sort((a, b) => b - a));",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cliente1User}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cliente1Pass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/pedidos/mios",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "pedidos",
+                "mios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Mis pedidos (No Auth)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"401: requiere iniciar sesión\", () => {",
+                  "    pm.response.to.have.status(401);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/pedidos/mios",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "pedidos",
+                "mios"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Todos los pedidos (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
+                  "",
+                  "pm.test(\"El admin ve el pedido del cliente\", () => {",
+                  "    const id = Number(pm.collectionVariables.get(\"pedidoId\"));",
+                  "    pm.expect(pm.response.json().map(p => p.id)).to.include(id);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{adminUser}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\r\n  \"items\": [{ \"id\": 1, \"cantidad\": 1 }]\r\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/pedidos",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "pedidos"
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Todos los pedidos (Cliente)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"403: el rol no tiene permiso\", () => {",
+                  "    pm.response.to.have.status(403);",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{cliente1User}}",
+                  "type": "string"
+                },
+                {
+                  "key": "password",
+                  "value": "{{cliente1Pass}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{videojuegos}}/videojuego/pedidos",
+              "host": [
+                "{{videojuegos}}"
+              ],
+              "path": [
+                "videojuego",
+                "pedidos"
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "auth_password_15yy",
+      "secret": true
+    },
+    {
+      "key": "pedidoId",
+      "value": ""
     }
   ]
 }
