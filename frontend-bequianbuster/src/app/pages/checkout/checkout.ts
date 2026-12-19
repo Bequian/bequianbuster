@@ -21,7 +21,7 @@ const COMUNAS = [
  */
 @Component({
   selector: 'app-checkout',
-  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe],
+  imports: [FormsModule, RouterLink, CurrencyPipe],
   templateUrl: './checkout.html'
 })
 export class Checkout {
