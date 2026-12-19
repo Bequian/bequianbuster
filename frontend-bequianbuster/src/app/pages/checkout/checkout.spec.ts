@@ -8,6 +8,8 @@ import { Checkout } from './checkout';
 import { Carrito } from '../../services/carrito';
 import { VideojuegoApi } from '../../services/videojuego-api';
 import { Videojuego } from '../../models/videojuego';
+import { Pedido } from '../../models/pedido';
+  
 
 function formulario(valido = true): NgForm {
   return { invalid: !valido, control: { markAllAsTouched: vi.fn() } } as unknown as NgForm;
@@ -52,17 +54,25 @@ describe('Checkout (compra simulada)', () => {
     expect(comprar).not.toHaveBeenCalled();
   });
 
-  it('confirma la compra, muestra el comprobante y vacía el carrito', () => {
-    comprar.mockReturnValue(of([]));
+it('envía el despacho limpio, muestra el pedido de Oracle y vacía el carrito', () => {
+    const pedido: Pedido = {
+      id: 25, fecha: '18-12-2026 22:30', usuario: 'cliente1', total: 99980,
+      nombre: 'Cliente Prueba', direccion: 'Calle Falsa 123', comuna: 'Santiago', telefono: '+56912345678',
+      detalles: [{ idVideojuego: 3, titulo: 'Zelda', cantidad: 2, precioUnitario: 49990, subtotal: 99980 }]
+    };
+    comprar.mockReturnValue(of(pedido));
 
     component['confirmar'](formulario());
     fixture.detectChanges();
 
-    const orden = component['orden']();
-    expect(orden?.total).toBe(99980);                          // 2 × 49.990
-    expect(orden?.despacho.nombre).toBe('Cliente Prueba');     // sin espacios extra
-    expect(orden?.despacho.direccion).toBe('Calle Falsa 123');
-    expect(fixture.nativeElement.textContent).toContain(orden!.numero);
+    expect(comprar).toHaveBeenCalledWith(expect.any(Array), {
+      nombre: 'Cliente Prueba', direccion: 'Calle Falsa 123', comuna: 'Santiago', telefono: '+56912345678'
+    });
+    expect(component['orden']()).toBe(pedido);
+    const texto = fixture.nativeElement.textContent;
+    expect(texto).toContain('Pedido N° 25');
+    expect(texto).toContain('18-12-2026 22:30');
+    expect(texto).toContain('2 × Zelda');
     expect(carrito.cantidad()).toBe(0);
   });
 

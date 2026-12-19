@@ -13,12 +13,3 @@ export interface DatosDespacho {
   comuna: string;
   telefono: string;
 }
-
-/** Comprobante de una compra simulada. */
-export interface Orden {
-  numero: string;
-  fecha: string;
-  items: ItemCarrito[];
-  total: number;
-  despacho: DatosDespacho;
-}

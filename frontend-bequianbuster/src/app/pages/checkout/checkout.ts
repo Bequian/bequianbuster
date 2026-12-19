@@ -4,7 +4,8 @@ import { FormsModule, NgForm } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 
 import { Carrito } from '../../services/carrito';
-import { DatosDespacho, Orden } from '../../models/carrito';
+import { DatosDespacho} from '../../models/carrito';
+import { Pedido } from '../../models/pedido';
 
 import { HttpErrorResponse } from '@angular/common/http';
 
@@ -20,7 +21,7 @@ const COMUNAS = [
  */
 @Component({
   selector: 'app-checkout',
-  imports: [FormsModule, RouterLink, CurrencyPipe, DatePipe],
+  imports: [FormsModule, RouterLink, CurrencyPipe],
   templateUrl: './checkout.html'
 })
 export class Checkout {
@@ -35,7 +36,7 @@ export class Checkout {
 
   protected despacho: DatosDespacho = { nombre: '', direccion: '', comuna: '', telefono: '' };
   protected readonly procesando = signal(false);
-  protected readonly orden = signal<Orden | null>(null);
+  protected readonly orden = signal<Pedido | null>(null);
 
     protected confirmar(f: NgForm): void {
     if (f.invalid) {

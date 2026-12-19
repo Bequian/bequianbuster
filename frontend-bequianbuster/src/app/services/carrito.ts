@@ -2,7 +2,9 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Observable, map, tap } from 'rxjs';
 
 import { Videojuego } from '../models/videojuego';
-import { DatosDespacho, ItemCarrito, Orden } from '../models/carrito';
+import { DatosDespacho, ItemCarrito} from '../models/carrito';
+import { Pedido } from '../models/pedido';
+
 import { VideojuegoApi } from './videojuego-api';
 
 const CLAVE_CARRITO = 'bb_carrito';
@@ -55,23 +57,13 @@ export class Carrito {
     }
 
     /**
-    * Envía la compra a ms-videojuegos (descuenta el stock en Oracle).
-    * Si responde bien, genera el comprobante y vacía el carrito.
+    * Envía la compra a ms-videojuegos: descuenta el stock y registra el pedido en Oracle.
+    * Si responde bien, vacía el carrito y entrega el pedido (con el número asignado por Oracle).
     * Si falla (ej: 409 sin stock), el carrito se mantiene intacto.
     */
-    confirmarCompra(despacho: DatosDespacho): Observable<Orden> {
-        const items = this._items();
-        const total = this.total();
-
-        return this.api.comprar(items).pipe(
-        map(() => ({
-            numero: 'BB-' + Date.now().toString().slice(-8),
-            fecha: new Date().toISOString(),
-            items,
-            total,
-            despacho
-        })),
-        tap(() => this.vaciar())
+    confirmarCompra(despacho: DatosDespacho): Observable<Pedido> {
+        return this.api.comprar(this._items(), despacho).pipe(
+            tap(() => this.vaciar())
         );
     }
 

@@ -1,0 +1,80 @@
+<section class="container">
+  <div class="mb-4">
+    <h1 class="mb-1">
+      <i class="bi bi-receipt me-2"></i>{{ auth.esAdmin() ? 'Pedidos de la tienda' : 'Mis pedidos' }}
+    </h1>
+    <p class="text-suave mb-0">Compras registradas en Oracle por ms-videojuegos</p>
+  </div>
+
+  @if (cargando()) {
+    <div class="text-center py-5"><div class="spinner-border text-info" role="status"></div></div>
+  } @else if (error()) {
+    <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i>{{ error() }}</div>
+  } @else if (pedidos().length === 0) {
+    <div class="bb-panel p-5 text-center">
+      <p class="text-suave mb-3">Todavía no hay pedidos registrados.</p>
+      @if (auth.esCliente()) {
+        <a routerLink="/catalogo" class="btn btn-bb-primary">Ir al catálogo</a>
+      }
+    </div>
+  } @else {
+
+    <!-- Indicadores: 1 por fila en móvil, 3 en una fila desde sm -->
+    <div class="row g-3 mb-4">
+      <div class="col-12 col-sm-4">
+        <div class="bb-panel p-3 bb-indicador">
+          <i class="bi bi-receipt"></i>
+          <div><small>Pedidos</small><strong>{{ pedidos().length }}</strong></div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-4">
+        <div class="bb-panel p-3 bb-indicador">
+          <i class="bi bi-controller"></i>
+          <div><small>Unidades</small><strong>{{ unidades() }}</strong></div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-4">
+        <div class="bb-panel p-3 bb-indicador">
+          <i class="bi bi-cash-coin"></i>
+          <div>
+            <small>{{ auth.esAdmin() ? 'Total vendido' : 'Total comprado' }}</small>
+            <strong>{{ totalPedidos() | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pedidos: 1 columna en móvil y tablet, 2 en escritorio -->
+    <div class="row g-4">
+      @for (p of pedidos(); track p.id) {
+        <div class="col-12 col-lg-6">
+          <article class="bb-panel p-3 h-100">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+              <div>
+                <h2 class="h6 mb-1">Pedido N° {{ p.id }}</h2>
+                <small class="text-suave">
+                  {{ p.fecha }}
+                  @if (auth.esAdmin()) { · <i class="bi bi-person"></i> {{ p.usuario }} }
+                </small>
+              </div>
+              <strong class="text-bb-acento">{{ p.total | currency:'CLP':'symbol-narrow':'1.0-0' }}</strong>
+            </div>
+
+            <ul class="list-unstyled small mb-2">
+              @for (d of p.detalles; track d.idVideojuego) {
+                <li class="d-flex justify-content-between">
+                  <span>{{ d.cantidad }} × {{ d.titulo }}</span>
+                  <span>{{ d.subtotal | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
+                </li>
+              }
+            </ul>
+
+            <small class="text-suave">
+              <i class="bi bi-truck me-1"></i>{{ p.nombre }} · {{ p.direccion }}, {{ p.comuna }}
+            </small>
+          </article>
+        </div>
+      }
+    </div>
+  }
+</section>

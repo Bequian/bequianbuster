@@ -52,6 +52,8 @@ public class SecurityConfig {
             .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authenticationProvider(provider)
             .authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.GET, "/videojuego/pedidos/mios").hasRole("CLIENTE")
+                .requestMatchers(HttpMethod.GET, "/videojuego/pedidos").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/videojuego", "/videojuego/**").permitAll()
                 .requestMatchers(HttpMethod.POST, "/videojuego/compra").hasRole("CLIENTE")
                 .anyRequest().denyAll()
