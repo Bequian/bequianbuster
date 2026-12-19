@@ -4,16 +4,11 @@ import java.util.List;
 
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import jakarta.validation.Valid;
-
 import com.example.ms_videojuegos.dto.VideojuegoResponse;
-import com.example.ms_videojuegos.dto.CompraRequest;
 import com.example.ms_videojuegos.service.VideojuegoService;
 
 /**
@@ -75,15 +70,4 @@ public class VideojuegoController {
             .toList();
     }
     
-    /**
-    * Compra (pago simulado): descuenta el stock de los videojuegos comprados.
-    * @return los videojuegos con su stock actualizado.
-    */
-    @PostMapping("/compra")
-    public List<VideojuegoResponse> comprar(@Valid @RequestBody CompraRequest datos) {
-        return videojuegoService.comprar(datos).stream()
-            .map(VideojuegoResponse::de)
-            .toList();
-    }
-
 }

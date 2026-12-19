@@ -1,6 +1,6 @@
 # 🎮 BequianBuster – Sistema Full Stack de Videojuegos
 
-Tienda de videojuegos Full Stack compuesta por **dos microservicios Spring Boot** con persistencia en **Oracle Autonomous Database** (OCI), un **frontend Angular** responsivo con Bootstrap y un **arquetipo Maven** propio. Toda la solución se ejecuta en contenedores con **Docker Compose**, usando **Nginx** como servidor del frontend y proxy hacia las APIs.
+Tienda de videojuegos Full Stack compuesta por **tres microservicios Spring Boot** con persistencia en **Oracle Autonomous Database** (OCI), un **frontend Angular** responsivo con Bootstrap y un **arquetipo Maven** propio. Toda la solución se ejecuta en contenedores con **Docker Compose**, usando **Nginx** como servidor del frontend y proxy hacia las APIs.
 
 > Desarrollo Full Stack 3 – Duoc UC.
 

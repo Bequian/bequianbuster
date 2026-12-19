@@ -16,6 +16,7 @@ services:
       DB_USER: ${DB_USER:?Falta la variable DB_USER}
       DB_PASSWORD: ${DB_PASSWORD:?Falta la variable DB_PASSWORD}
       BB_CORS_ORIGIN: http://localhost:4200
+      DB_SERVICE: ${DB_SERVICE:-ntflny1cififighx_tp}
     volumes:
       - ${WALLET_DIR:?Falta WALLET_DIR en el archivo .env}:/opt/wallet:ro
     networks:
@@ -37,9 +38,11 @@ services:
       TNS_ADMIN: /opt/wallet
       DB_USER: ${DB_USER:?Falta la variable DB_USER}
       DB_PASSWORD: ${DB_PASSWORD:?Falta la variable DB_PASSWORD}
+      DB_SERVICE: ${DB_SERVICE:-ntflny1cififighx_tp}
       # Dentro de la red Docker, ms-usuarios se encuentra por su nombre
       BB_USERS_URL: http://ms-usuarios:8081
       BB_CORS_ORIGIN: http://localhost:4200
+      JAVA_TOOL_OPTIONS: -Duser.timezone=America/Santiago
     volumes:
       - ${WALLET_DIR:?Falta WALLET_DIR en el archivo .env}:/opt/wallet:ro
     depends_on:
@@ -65,6 +68,7 @@ services:
       TNS_ADMIN: /opt/wallet
       DB_USER: ${DB_USER:?Falta la variable DB_USER}
       DB_PASSWORD: ${DB_PASSWORD:?Falta la variable DB_PASSWORD}
+      DB_SERVICE: ${DB_SERVICE:-ntflny1cififighx_tp}  
       BB_USERS_URL: http://ms-usuarios:8081
       BB_CORS_ORIGIN: http://localhost:4200
     volumes:
