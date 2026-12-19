@@ -8,6 +8,16 @@ Tienda de videojuegos Full Stack compuesta por **tres microservicios Spring Boot
 
 ## 📌 Historial de versiones
 
+### v9.0 – Semana 9: Pedidos persistidos en Oracle (Examen Final Transversal)
+- **Pedidos registrados en Oracle**: la compra descuenta el stock y guarda el pedido (`BB_PEDIDO`) con su detalle (`BB_PEDIDO_DETALLE`) en **una sola transacción**. Si un producto no existe o no tiene stock, no se guarda nada (todo o nada).
+- `POST /videojuego/compra` responde **201** con el pedido creado; el número lo asigna Oracle (antes lo generaba Angular). Los datos de despacho se validan también en el backend.
+- Historial de pedidos: `GET /videojuego/pedidos/mios` (**CLIENTE**, solo los propios) y `GET /videojuego/pedidos` (**ADMIN**, todos).
+- Frontend: comprobante con el pedido real y pantalla **Pedidos** con indicadores (cliente: "Mis pedidos"; admin: "Pedidos de la tienda").
+- **Feedback S8**: el servicio de Oracle se configura con la variable `DB_SERVICE` en los tres microservicios, y la zona horaria de `ms-videojuegos` es `America/Santiago`.
+- Pruebas: `PedidoServiceTest` (6 pruebas JUnit), nuevas pruebas de Vitest para los pedidos y la carpeta **EFT – Pedidos** en Postman (15 comprobaciones: 201, 400, 401 y 403).
+- Resultado final: **170 pruebas** en Angular y **97,9 % de cobertura** (Overall Code) en SonarQube, con el Quality Gate aprobado.
+- Script `Archivos SQL/crear_pedidos.sql`. Imágenes `s9`. Desarrollo en la rama `feature/eft-pedidos`.
+
 ### v8.0 – Semana 8: Cierre del desarrollo Full Stack (Sumativa 3)
 - **Pruebas unitarias de `ms-gestion`** (JUnit 5 + Mockito + AssertJ): crear, actualizar precio y stock, eliminar e id inexistente (404), y las tres estrategias de orden más un orden inválido (400). Con esto, los tres microservicios tienen pruebas de sus reglas de negocio.
 - **Healthchecks** en Docker Compose: `ms-videojuegos` y `ms-gestion` esperan a que `ms-usuarios` esté *healthy*, y el frontend espera a los tres (`depends_on: condition: service_healthy`).
@@ -113,23 +123,23 @@ Tienda de videojuegos Full Stack compuesta por **tres microservicios Spring Boot
   ┌─────────────────┐ ┌─────────────────┐ ┌─────────────────┐
   │ ms-videojuegos  │ │   ms-gestion    │ │   ms-usuarios   │
   │ :8080 tienda    │ │ :8082 admin de  │ │ :8081 identidad │
-  │ catálogo/compra │ │ productos       │ │ login y perfil  │
+  │ catálogo/pedidos│ │ productos       │ │ login y perfil  │
   └───────┬─────────┘ └───────┬─────────┘ └────────┬────────┘
           │  GET /auth/perfil │  GET /auth/perfil  ▲
           └───────────────────┴────────────────────┘
           │                   │                    │
           ▼                   ▼                    ▼
-        ┌──────────────────────────────────────────────┐
-        │     Oracle Autonomous Database (OCI)         │
-        │         bb_videojuego · bb_usuarios          │
-        └──────────────────────────────────────────────┘
+        ┌────────────────────────────────────────────────────┐
+        │          Oracle Autonomous Database (OCI)          │
+        │  bb_videojuego · bb_usuarios · bb_pedido(+detalle) │
+        └────────────────────────────────────────────────────┘
                  (wallet montada en /opt/wallet)
 ```
 
 | Microservicio | Responsabilidad | Origen |
 |---|---|---|
 | `ms-usuarios` | Cuentas, login, registro, perfil y roles | Semana 2 |
-| `ms-videojuegos` | Tienda: catálogo público, búsqueda y compra con descuento de stock | Semana 1–2 |
+| `ms-videojuegos` | Tienda: catálogo público, búsqueda, compra y pedidos (registro e historial) | Semana 1–2, pedidos en Semana 9 |
 | `ms-gestion` | Administración de productos: alta, edición, precio, stock y baja | **Generado con el arquetipo** (Semana 4) |
 
 `ms-videojuegos` y `ms-gestion` **no consultan** la tabla de usuarios: le piden a `ms-usuarios` que valide las credenciales y les devuelva el rol. Sobre el stock: el administrador lo **define** en `ms-gestion`, y la compra lo **descuenta** en `ms-videojuegos`.
@@ -138,6 +148,8 @@ Tienda de videojuegos Full Stack compuesta por **tres microservicios Spring Boot
 
 - **Tabla de productos compartida.** `ms-videojuegos` y `ms-gestion` usan la misma tabla `BB_VIDEOJUEGO`, de modo que un cambio administrativo se refleja de inmediato en la tienda. Las responsabilidades están separadas por operación: `ms-gestion` es el responsable del catálogo (alta, edición, precio, stock y baja) y `ms-videojuegos` solo lee y descuenta stock en una compra. En una arquitectura de microservicios más avanzada, cada servicio tendría su propia base de datos y `ms-videojuegos` solicitaría el descuento de inventario a `ms-gestion` mediante su API o mediante eventos.
 - **Autenticación.** HTTP Basic, validado por `ms-usuarios` y consultado por los otros dos servicios, es suficiente para el alcance académico y la ejecución local. Para producción se usaría **HTTPS** y **tokens de duración limitada** (por ejemplo, JWT), para no conservar las credenciales del usuario en el navegador.
+
+- **El pedido guarda una copia del producto.** `BB_PEDIDO_DETALLE` guarda el id, el título y el precio vigentes al comprar, sin clave foránea hacia `BB_VIDEOJUEGO`. Así, si el administrador edita o elimina un videojuego en `ms-gestion`, el historial no cambia y la eliminación no queda bloqueada, como en una boleta real. El usuario del pedido se toma de la autenticación (`auth.getName()`), nunca del body: nadie puede comprar a nombre de otro.
 
 Cada microservicio es dueño de su propia tabla. `ms-videojuegos` **no consulta** la tabla de usuarios: le pide a `ms-usuarios` que valide las credenciales y le devuelva el rol.
 
@@ -181,13 +193,13 @@ Cada microservicio es dueño de su propia tabla. `ms-videojuegos` **no consulta*
 
 ```
 bequianbuster/
-├── compose.yaml                   # Orquestación de los 3 contenedores
+├── compose.yaml                   # Orquestación de los 4 contenedores
 ├── .env.example                   # Plantilla de variables (el .env real no se sube)
 ├── arquetipos/
 │   ├── bb-base/                       # Proyecto origen del arquetipo
 │   └── bb-microservicio-archetype/    # Arquetipo Maven (plantillas)
 ├── ms-gestion/                    # Generado desde el arquetipo – puerto 8082
-├── Evidencias/S7/                 # Capturas de pruebas y SonarQube + copia del informe de cobertura
+├── Evidencias/S7, S8, S9/         # Capturas de pruebas, SonarQube, Postman, Docker y Oracle
 ├── Postman/
 │   ├── Bequian Buster.postman_collection.json
 │   └── Entorno BB.postman_environment.json   # Plantilla sin contraseñas
@@ -209,6 +221,7 @@ bequianbuster/
 ├── Archivos SQL/
 │   ├── crear_videojuegos.sql      # Tabla bb_videojuego + 10 registros
 │   └── crear_usuarios.sql         # Tabla bb_usuarios
+│   └── crear_pedidos.sql          # Tabla bb_pedido y bb_pedido_detalle
 ├── ms-videojuegos/                # Puerto 8080
 │   ├── Dockerfile                 # Maven (build) + JRE 21 (ejecución)
 │   └── src/main/java/com/example/ms_videojuegos
@@ -264,7 +277,8 @@ El modelo incluye además `plataforma`, `descripcion`, `precio`, `stock` e `imag
 | Recuperar contraseña | `/recuperar` | Simulado (sin servicio de correo) | Público |
 | Mi perfil | `/perfil` | `GET /auth/cuenta` y `PUT /auth/perfil` | Autenticado |
 | Carrito | `/carrito` | Lista en memoria (señales) | `CLIENTE` |
-| Checkout | `/checkout` | `POST /videojuego/compra` (pago simulado) | `CLIENTE` |
+| Checkout | `/checkout` | `POST /videojuego/compra` → comprobante con el N° de pedido de Oracle (pago simulado) | `CLIENTE` |
+| Mis pedidos / Pedidos de la tienda | `/pedidos` | `GET /videojuego/pedidos/mios` (cliente) o `GET /videojuego/pedidos` (admin) | Autenticado |
 | Gestión de productos | `/admin/productos` | `GET /videojuego?orden=` en **ms-gestion** | `ADMIN` |
 | Nuevo / editar videojuego | `/admin/nuevo`, `/admin/editar/:id` | `GET /{id}`, `POST` y `PUT /videojuego` en **ms-gestion** | `ADMIN` |
 | Eliminar videojuego | Desde Gestión de productos o el catálogo | `DELETE /videojuego/{id}` en **ms-gestion** | `ADMIN` |
@@ -470,6 +484,24 @@ Microservicio de **administración de productos**, **generado con `bb-microservi
 
 \* Plataformas permitidas: `PC`, `PS4`, `PS5`, `Xbox One`, `Xbox Series X|S`, `Nintendo Switch`.
 
+### Pedidos – tablas `BB_PEDIDO` y `BB_PEDIDO_DETALLE`
+
+| Tabla | Columnas principales |
+|---|---|
+| `BB_PEDIDO` | id (IDENTITY), usuario, fecha, total, nombre_despacho, direccion, comuna, telefono |
+| `BB_PEDIDO_DETALLE` | id, pedido_id (FK, `ON DELETE CASCADE`), videojuego_id, titulo, cantidad, precio_unitario |
+
+Ejemplo de compra (`POST /videojuego/compra`):
+
+```json
+{
+  "items": [{ "id": 1, "cantidad": 1 }],
+  "despacho": { "nombre": "Cliente Prueba", "direccion": "Calle Falsa 123", "comuna": "Santiago", "telefono": "+56912345678" }
+}
+```
+
+Respuesta **201**: el pedido con `id`, `fecha` (`dd-MM-yyyy HH:mm`), `usuario`, `total`, los datos de despacho y `detalles` (título, cantidad, precio unitario y subtotal).
+
 ### Endpoints
 
 | Método | Ruta | Acceso | Respuestas |
@@ -477,7 +509,9 @@ Microservicio de **administración de productos**, **generado con `bb-microservi
 | GET | `/videojuego` | Público | 200 |
 | GET | `/videojuego/{id}` | Público | 200 / 404 |
 | GET | `/videojuego/buscar?titulo=&plataforma=&genero=` | Público | 200 |
-| POST | `/videojuego/compra` | `CLIENTE` | 200 / 400 / 401 / 403 / 404 / 409 |
+| POST | `/videojuego/compra` | `CLIENTE` | 201 / 400 / 401 / 403 / 404 / 409 |
+| GET | `/videojuego/pedidos/mios` | `CLIENTE` | 200 / 401 / 403 |
+| GET | `/videojuego/pedidos` | `ADMIN` | 200 / 401 / 403 |
 
 > Desde la Semana 6, el alta, la edición y la baja de videojuegos están en `ms-gestion`. Un `POST`, `PUT` o `DELETE` sobre `/videojuego` en este servicio responde **401** sin credenciales o **403** con credenciales.
 
@@ -583,10 +617,10 @@ Si la tabla está vacía, `InitUsers` crea tres cuentas de demostración (`admin
 
 | Contenedor | Imagen (Docker Hub) | Puerto local |
 |---|---|---|
-| `bb-ms-usuarios` | `bequian/bequianbuster-ms-usuarios:s8` | 8081 |
-| `bb-ms-videojuegos` | `bequian/bequianbuster-ms-videojuegos:s8` | 8080 |
-| `bb-ms-gestion` | `bequian/bequianbuster-ms-gestion:s8` | 8082 |
-| `bb-frontend` | `bequian/bequianbuster-frontend:s8` | 4200 |
+| `bb-ms-usuarios` | `bequian/bequianbuster-ms-usuarios:s9` | 8081 |
+| `bb-ms-videojuegos` | `bequian/bequianbuster-ms-videojuegos:s9` | 8080 |
+| `bb-ms-gestion` | `bequian/bequianbuster-ms-gestion:s9` | 8082 |
+| `bb-frontend` | `bequian/bequianbuster-frontend:s9` | 4200 |
 
 - **Dockerfiles multi-stage**: se compila con Maven o Node y se ejecuta en una imagen liviana (JRE 21 o Nginx), con un usuario sin privilegios.
 - La **wallet** se monta como volumen de **solo lectura** en `/opt/wallet`: nunca queda dentro de la imagen.

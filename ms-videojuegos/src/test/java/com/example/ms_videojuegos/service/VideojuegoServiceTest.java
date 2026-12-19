@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import java.math.BigDecimal;
 import java.util.Optional;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -15,7 +14,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.example.ms_videojuegos.error.ResourceNotFoundException;
-import com.example.ms_videojuegos.model.Videojuego;
 import com.example.ms_videojuegos.repository.VideojuegoRepository;
 
 /**
@@ -53,24 +51,6 @@ class VideojuegoServiceTest {
         servicio.buscar("   ", " PC ", "");
 
         verify(repositorio).buscar(null, "PC", null);
-    }
-
-    // ---------- Actualizar y eliminar ----------
-
-
-    // ---------- Compra ----------
-
-    
-
-    // ---------- Datos de prueba ----------
-
-    private static Videojuego videojuego(Long id, String titulo, int stock) {
-        Videojuego v = new Videojuego();
-        v.setId(id);
-        v.setTitulo(titulo);
-        v.setPrecio(new BigDecimal("19990"));
-        v.setStock(stock);
-        return v;
     }
 
 }
