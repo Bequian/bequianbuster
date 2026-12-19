@@ -7,6 +7,8 @@ import { VideojuegoApi } from './videojuego-api';
 import { Videojuego } from '../models/videojuego';
 import { DatosDespacho } from '../models/carrito';
 
+import { Pedido } from '../models/pedido';
+
 /** Videojuego de prueba: para el carrito solo importan id, precio y stock. */
 function juego(id: number, precio: number, stock: number): Videojuego {
   return {
@@ -114,20 +116,18 @@ describe('Carrito', () => {
     expect(crearCarrito().items()).toEqual([]);
   });
 
-  it('confirmarCompra envía los productos, genera la orden y vacía el carrito', async () => {
-    comprar.mockReturnValue(of([]));
+  it('confirmarCompra envía productos y despacho, entrega el pedido de Oracle y vacía el carrito', async () => {
+    const pedido = { id: 25, total: 30000 } as Pedido;
+    comprar.mockReturnValue(of(pedido));
     const carrito = crearCarrito();
     carrito.agregar(juego(1, 15000, 3));
     carrito.agregar(juego(1, 15000, 3));
     const items = carrito.items();
 
-    const orden = await firstValueFrom(carrito.confirmarCompra(despacho));
+    const resultado = await firstValueFrom(carrito.confirmarCompra(despacho));
 
-    expect(comprar).toHaveBeenCalledWith(items);
-    expect(orden.total).toBe(30000);
-    expect(orden.numero).toMatch(/^BB-\d{8}$/);
-    expect(orden.items).toEqual(items);
-    expect(orden.despacho).toEqual(despacho);
+    expect(comprar).toHaveBeenCalledWith(items, despacho);
+    expect(resultado).toBe(pedido);
     expect(carrito.items()).toEqual([]);
   });
 

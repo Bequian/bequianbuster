@@ -5,7 +5,8 @@ import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
 import { Videojuego } from '../models/videojuego';
 
-import { ItemCarrito } from '../models/carrito';
+import { Pedido } from '../models/pedido';
+import { DatosDespacho, ItemCarrito } from '../models/carrito';
 
 /**
  * Servicio de acceso a ms-videojuegos: catálogo público, búsqueda y compra.
@@ -40,10 +41,23 @@ export class VideojuegoApi {
     return this.http.get<Videojuego[]>(`${this.url}/buscar`, { params });
   }
 
-  /** POST /videojuego/compra: descuenta el stock de los productos comprados. */
-  comprar(items: ItemCarrito[]): Observable<Videojuego[]> {
-    const cuerpo = { items: items.map(i => ({ id: i.videojuego.id, cantidad: i.cantidad })) };
-    return this.http.post<Videojuego[]>(`${this.url}/compra`, cuerpo);
+  /** POST /videojuego/compra: descuenta stock y registra el pedido en Oracle (201). */
+  comprar(items: ItemCarrito[], despacho: DatosDespacho): Observable<Pedido> {
+    const cuerpo = {
+      items: items.map(i => ({ id: i.videojuego.id, cantidad: i.cantidad })),
+      despacho
+    };
+    return this.http.post<Pedido>(`${this.url}/compra`, cuerpo);
+  }
+
+  /** GET /videojuego/pedidos/mios: historial del cliente autenticado. */
+  misPedidos(): Observable<Pedido[]> {
+    return this.http.get<Pedido[]>(`${this.url}/pedidos/mios`);
+  }
+
+  /** GET /videojuego/pedidos: todos los pedidos de la tienda (ADMIN). */
+  todosLosPedidos(): Observable<Pedido[]> {
+    return this.http.get<Pedido[]>(`${this.url}/pedidos`);
   }
 
 }

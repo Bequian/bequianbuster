@@ -37,9 +37,19 @@
               }
             </a>
           </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/pedidos" routerLinkActive="active" (click)="cerrarMenu()">
+              <i class="bi bi-receipt me-1"></i>Mis pedidos
+            </a>
+          </li>
         }
 
         @if (auth.esAdmin()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/pedidos" routerLinkActive="active" (click)="cerrarMenu()">
+              <i class="bi bi-receipt me-1"></i>Pedidos
+            </a>
+          </li>
           <li class="nav-item">
             <a class="nav-link" routerLink="/admin/usuarios" routerLinkActive="active" (click)="cerrarMenu()">
               <i class="bi bi-people me-1"></i>Usuarios

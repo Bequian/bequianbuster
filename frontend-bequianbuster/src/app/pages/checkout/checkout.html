@@ -1,20 +1,19 @@
 <section class="container">
 
-  @if (orden(); as o) {
-    <!-- Comprobante -->
+    @if (orden(); as o) {
+    <!-- Comprobante: datos devueltos por ms-videojuegos y guardados en Oracle -->
     <div class="row justify-content-center">
       <div class="col-12 col-md-10 col-lg-7">
         <div class="bb-panel p-4 p-md-5 text-center">
           <i class="bi bi-check-circle-fill text-success" style="font-size: 3.5rem"></i>
           <h1 class="h3 mt-3">¡Compra realizada con éxito!</h1>
-          <p class="text-suave">Orden <strong class="text-bb-acento">{{ o.numero }}</strong> ·
-            {{ o.fecha | date:'dd-MM-yyyy HH:mm' }}</p>
+          <p class="text-suave">Pedido N° <strong class="text-bb-acento">{{ o.id }}</strong> · {{ o.fecha }}</p>
 
           <ul class="list-group list-group-flush text-start my-4">
-            @for (item of o.items; track item.videojuego.id) {
+            @for (d of o.detalles; track d.idVideojuego) {
               <li class="list-group-item bg-transparent text-light d-flex justify-content-between border-secondary">
-                <span>{{ item.cantidad }} × {{ item.videojuego.titulo }}</span>
-                <span>{{ item.cantidad * item.videojuego.precio | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
+                <span>{{ d.cantidad }} × {{ d.titulo }}</span>
+                <span>{{ d.subtotal | currency:'CLP':'symbol-narrow':'1.0-0' }}</span>
               </li>
             }
             <li class="list-group-item bg-transparent text-light d-flex justify-content-between border-secondary fw-bold">
@@ -23,12 +22,15 @@
           </ul>
 
           <p class="small text-suave mb-4">
-            Despacho a {{ o.despacho.nombre }} · {{ o.despacho.direccion }}, {{ o.despacho.comuna }}
+            Despacho a {{ o.nombre }} · {{ o.direccion }}, {{ o.comuna }}
           </p>
           <div class="alert alert-info small text-start">
             <i class="bi bi-info-circle me-1"></i>Pago simulado: no se procesaron pagos reales.
           </div>
-          <a routerLink="/catalogo" class="btn btn-bb-primary">Seguir comprando</a>
+          <div class="d-flex flex-column flex-sm-row gap-2 justify-content-center">
+            <a routerLink="/pedidos" class="btn btn-outline-light">Ver mis pedidos</a>
+            <a routerLink="/catalogo" class="btn btn-bb-primary">Seguir comprando</a>
+          </div>
         </div>
       </div>
     </div>
