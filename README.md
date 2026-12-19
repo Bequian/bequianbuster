@@ -289,8 +289,8 @@ El modelo incluye además `plataforma`, `descripcion`, `precio`, `stock` e `imag
 | Rol | Funcionalidades |
 |---|---|
 | Visitante | Catálogo, búsqueda, detalle, registro y recuperar contraseña |
-| `CLIENTE` | Lo anterior + carrito, compra simulada y mi perfil |
-| `ADMIN` | Catálogo y detalle (sin carrito ni compra) + gestión de productos (CRUD, orden e indicadores de stock) y gestión de usuarios (indicadores, filtros, cambio de rol y eliminación) |
+| `CLIENTE` | Lo anterior + carrito, compra simulada, mis pedidos y mi perfil |
+| `ADMIN` | Catálogo y detalle (sin carrito ni compra) + gestión de productos (CRUD, orden e indicadores de stock) y gestión de usuarios (indicadores, filtros, cambio de rol y eliminación) y todos los pedidos de la tienda |
 
 ### Diseño responsivo (grid de 12 columnas)
 
