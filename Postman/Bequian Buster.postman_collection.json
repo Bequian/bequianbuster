@@ -1971,6 +1971,35 @@
       "item": [
         {
           "name": "Compra registra pedido",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"201 Created: la compra se registró como pedido\", () => {",
+                  "    pm.response.to.have.status(201);",
+                  "});",
+                  "",
+                  "const pedido = pm.response.json();",
+                  "pm.test(\"Oracle asignó un número de pedido\", () => {",
+                  "    pm.expect(pedido.id).to.be.a(\"number\");",
+                  "    pm.collectionVariables.set(\"pedidoId\", pedido.id);",
+                  "});",
+                  "",
+                  "pm.test(\"El total es la suma de los subtotales\", () => {",
+                  "    const suma = pedido.detalles.reduce((s, d) => s + d.subtotal, 0);",
+                  "    pm.expect(pedido.total).to.eql(suma);",
+                  "});",
+                  "",
+                  "pm.test(\"Guarda el despacho y el usuario autenticado\", () => {",
+                  "    pm.expect(pedido.nombre).to.eql(\"Cliente Prueba\");",
+                  "    pm.expect(pedido.usuario).to.be.a(\"string\").and.not.empty;",
+                  "});"
+                ]
+              }
+            }
+          ],
           "request": {
             "auth": {
               "type": "basic",
